@@ -1,6 +1,5 @@
-'use client'
-
-import { Instagram, Linkedin, MessageCircle, Twitter, Youtube } from 'lucide-react'
+import { publicNavigation } from '@/lib/public-navigation'
+import { Instagram, Linkedin, Twitter, Youtube } from 'lucide-react'
 import Link from 'next/link'
 
 const footerColumns = [
@@ -17,20 +16,14 @@ const footerColumns = [
     ],
   },
   {
-    title: 'Product',
-    items: [
-      { label: 'Pricing', href: '/pricing' },
-      { label: 'Blog', href: '/blog' },
-      { label: 'FAQs', href: '/faqs' },
-      { label: 'Reviews', href: '/reviews' },
-    ],
+    title: 'Explore',
+    items: publicNavigation,
   },
   {
     title: 'Legal',
     items: [
       { label: 'Terms of Service', href: '/terms' },
       { label: 'Privacy Policy', href: '/privacy' },
-      { label: 'Contact', href: '/contact' },
     ],
   },
 ]
@@ -40,7 +33,6 @@ const socialLinks = [
   { icon: Youtube, href: 'https://youtube.com/@ogaosng', label: 'YouTube' },
   { icon: Linkedin, href: 'https://linkedin.com/company/ogaosng', label: 'LinkedIn' },
   { icon: Instagram, href: 'https://instagram.com/ogaosng', label: 'Instagram' },
-  { icon: MessageCircle, href: 'https://wa.me/234XXXXXXXXXX', label: 'WhatsApp' },
 ]
 
 export function Footer() {
@@ -60,7 +52,8 @@ export function Footer() {
 
       {/* Large fading "OgaOS" text – blends into black */}
       <div className="absolute inset-x-0 bottom-0 h-96 flex items-end justify-center pointer-events-none overflow-hidden">
-        <h1
+        <p
+          aria-hidden="true"
           className="text-[min(40vw,600px)] font-black tracking-tighter text-transparent bg-clip-text bg-linear-to-t from-black via-gray-900/60 to-transparent select-none"
           style={{
             lineHeight: 0.65,
@@ -68,7 +61,7 @@ export function Footer() {
           }}
         >
           OgaOS
-        </h1>
+        </p>
       </div>
 
       <div className="relative z-10 container mx-auto px-6 lg:px-8">

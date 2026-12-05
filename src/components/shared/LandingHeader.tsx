@@ -1,6 +1,7 @@
 // src/components/shared/LandingHeader.tsx
 'use client'
 
+import { publicNavigation } from '@/lib/public-navigation'
 import { Button } from '@/components/ui/button'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
@@ -30,7 +31,7 @@ const featureLinks = [
   {
     href: '/features/debt',
     label: 'Debt Tracking',
-    desc: 'Chase debtors via WhatsApp',
+    desc: 'Track balances and repayments',
     icon: CreditCard,
     color: 'text-amber-500',
     bg: 'bg-amber-500/10',
@@ -90,9 +91,21 @@ export function LandingHeader() {
         setFeaturesOpen(false)
       }
     }
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      if (isOpen) document.querySelector<HTMLButtonElement>('[aria-controls="mobile-navigation"]')?.focus()
+      else if (featuresOpen) document.querySelector<HTMLButtonElement>('[aria-controls="desktop-features"]')?.focus()
+      setFeaturesOpen(false)
+      setMobileFeatures(false)
+      setIsOpen(false)
+    }
     document.addEventListener('mousedown', handler)
-    return () => document.removeEventListener('mousedown', handler)
-  }, [])
+    document.addEventListener('keydown', onEscape)
+    return () => {
+      document.removeEventListener('mousedown', handler)
+      document.removeEventListener('keydown', onEscape)
+    }
+  }, [isOpen, featuresOpen])
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/40">
@@ -107,10 +120,13 @@ export function LandingHeader() {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-8 flex-1 justify-center">
+        <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-6 flex-1 justify-center">
           {/* Features dropdown trigger */}
           <div ref={dropdownRef} className="relative">
             <button
+              type="button"
+              aria-expanded={featuresOpen}
+              aria-controls="desktop-features"
               onClick={() => setFeaturesOpen((v) => !v)}
               className="flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
@@ -127,6 +143,7 @@ export function LandingHeader() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 8, scale: 0.97 }}
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] as const }}
+                  id="desktop-features"
                   className="absolute top-full left-0 mt-3 w-80 bg-card border border-border/60 rounded-2xl shadow-xl shadow-black/10 overflow-hidden"
                 >
                   {/* Dropdown header */}
@@ -163,7 +180,7 @@ export function LandingHeader() {
                   {/* Footer */}
                   <div className="px-4 py-3 border-t border-border/50 bg-muted/20">
                     <p className="text-xs text-muted-foreground">
-                      7 powerful tools. One subscription.
+                      Explore the tools available for your business.
                     </p>
                   </div>
                 </motion.div>
@@ -171,18 +188,11 @@ export function LandingHeader() {
             </AnimatePresence>
           </div>
 
-          <Link
-            href="/pricing"
-            className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Pricing
-          </Link>
-          <Link
-            href="/blog"
-            className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Blog
-          </Link>
+          {publicNavigation.map(item => (
+            <Link key={item.href} href={item.href} className="whitespace-nowrap text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+              {item.label}
+            </Link>
+          ))}
         </nav>
 
         {/* Actions */}
@@ -202,9 +212,12 @@ export function LandingHeader() {
           </Button>
 
           <button
-            className="md:hidden p-2 rounded-lg hover:bg-secondary"
+            className="xl:hidden p-2 rounded-lg hover:bg-secondary"
             onClick={() => setIsOpen(!isOpen)}
-            aria-label="Toggle menu"
+            type="button"
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isOpen}
+            aria-controls="mobile-navigation"
           >
             {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
@@ -218,11 +231,17 @@ export function LandingHeader() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            className="md:hidden bg-background border-b border-border max-h-[80vh] overflow-y-auto"
+            id="mobile-navigation"
+            role="navigation"
+            aria-label="Mobile navigation"
+            className="xl:hidden bg-background border-b border-border max-h-[80vh] overflow-y-auto"
           >
             <div className="container mx-auto px-5 sm:px-6 py-6 flex flex-col gap-1">
               {/* Features accordion */}
               <button
+                type="button"
+                aria-expanded={mobileFeatures}
+                aria-controls="mobile-features"
                 onClick={() => setMobileFeatures((v) => !v)}
                 className="flex items-center justify-between w-full py-3 text-base font-medium text-muted-foreground hover:text-foreground transition-colors"
               >
@@ -239,6 +258,7 @@ export function LandingHeader() {
                     animate={{ height: 'auto', opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.2 }}
+                    id="mobile-features"
                     className="overflow-hidden"
                   >
                     <div className="flex flex-col gap-0.5 pl-2 pb-2">
@@ -265,21 +285,13 @@ export function LandingHeader() {
                 )}
               </AnimatePresence>
 
-              <Link
-                href="/pricing"
-                className="py-3 text-base font-medium text-muted-foreground hover:text-foreground transition-colors border-t border-border/40"
-                onClick={() => setIsOpen(false)}
-              >
-                Pricing
-              </Link>
-
-              <Link
-                href="/blog"
-                className="py-3 text-base font-medium text-muted-foreground hover:text-foreground transition-colors"
-                onClick={() => setIsOpen(false)}
-              >
-                Blog
-              </Link>
+              {publicNavigation.map(item => (
+                <Link key={item.href} href={item.href}
+                  className="py-3 text-base font-medium text-muted-foreground hover:text-foreground transition-colors"
+                  onClick={() => { setIsOpen(false); setMobileFeatures(false) }}>
+                  {item.label}
+                </Link>
+              ))}
 
               <Link
                 href="/auth/login"
