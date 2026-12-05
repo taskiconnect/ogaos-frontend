@@ -5,7 +5,6 @@ import { useAuthStore } from '@/stores/authStore'
 import {
   ArrowRight,
   ArrowUpRight,
-  CircleHelp,
   Package,
   Plus,
   Receipt,
@@ -13,27 +12,12 @@ import {
   ShoppingBag,
   Wallet,
 } from 'lucide-react'
+import { SalesChart } from '@/features/dashboard/SalesChart'
+import { TodayCard } from '@/features/dashboard/TodayCard'
 import Link from 'next/link'
-import {
-  Area,
-  AreaChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
 export default function DashboardPage() {
   const user = useAuthStore((s) => s.user)
   const overview = useBusinessOverview()
-  const grouped = new Map<string, number>()
-  for (const sale of overview.sales) {
-    const day = new Date(sale.created_at).toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' })
-    grouped.set(day, (grouped.get(day) ?? 0) + sale.amount_paid)
-  }
-  const chart = [...grouped]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([day, paid]) => ({ day: day.slice(8), paid: paid / 100 }))
   const stats = [
     {
       label: 'Paid on this month’s sales',
@@ -68,7 +52,7 @@ export default function DashboardPage() {
             Your business, at a glance
           </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Welcome back, {user?.first_name || 'Oga'}.
+            {greeting(user?.role, user?.first_name)}
           </h1>
           <p className="mt-3 text-sm text-muted-foreground">
             A clearer view of your sales and the work ahead.
@@ -94,6 +78,7 @@ export default function DashboardPage() {
           </Link>
         </div>
       </header>
+      <TodayCard sales={overview.sales} loading={overview.loading} error={overview.error} />
       {overview.error && (
         <div
           role="alert"
@@ -130,62 +115,7 @@ export default function DashboardPage() {
         ))}
       </section>
       <div className="grid gap-5 xl:grid-cols-[1fr_320px]">
-        <section className="min-w-0 rounded-2xl border border-border bg-card p-6">
-          <div className="flex items-start justify-between">
-            <div>
-              <h2 className="text-lg font-semibold">Sales payment overview</h2>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Current month · grouped by sale date
-              </p>
-            </div>
-            <span className="rounded-full bg-blue-500/10 px-3 py-1 text-xs text-blue-400">NGN</span>
-          </div>
-          <div className="mt-7 h-64">
-            {!overview.loading && !overview.error && chart.length > 0 ? (
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chart}>
-                  <defs>
-                    <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.4} />
-                      <stop offset="100%" stopColor="#3b82f6" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-                  <XAxis dataKey="day" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} width={65} />
-                  <Tooltip
-                    contentStyle={{
-                      background: 'var(--card)',
-                      border: '1px solid var(--border)',
-                      borderRadius: 12,
-                    }}
-                    formatter={(v) => [money(Number(v) * 100), 'Paid']}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="paid"
-                    stroke="#3b82f6"
-                    strokeWidth={3}
-                    fill="url(#revenueFill)"
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            ) : (
-              <div className="grid h-full place-items-center text-sm text-muted-foreground">
-                {overview.loading
-                  ? 'Loading sales…'
-                  : overview.error
-                    ? 'Chart unavailable'
-                    : 'Your sales will appear here.'}
-              </div>
-            )}
-          </div>
-          <p className="mt-4 flex gap-2 text-xs leading-5 text-muted-foreground">
-            <CircleHelp className="mt-0.5 size-4 shrink-0" />
-            Repayments stay attached to their original sale. This is a sales snapshot, not a
-            cash-receipts ledger.
-          </p>
-        </section>
+        <SalesChart sales={overview.sales} loading={overview.loading} error={overview.error} />
         <aside className="rounded-2xl border border-blue-400/20 bg-gradient-to-br from-blue-600/20 via-card to-violet-600/10 p-6">
           <p className="text-xs font-semibold uppercase tracking-widest text-blue-400">
             Move your business forward
@@ -271,4 +201,11 @@ export default function DashboardPage() {
       </section>
     </main>
   )
+}
+
+/** Owners are greeted as "Oga"; staff by their own name only. */
+function greeting(role?: string, firstName?: string) {
+  const name = firstName?.trim()
+  if (role === 'owner') return name ? `Welcome back, Oga ${name}.` : 'Welcome back, Oga.'
+  return name ? `Welcome back, ${name}.` : 'Welcome back.'
 }

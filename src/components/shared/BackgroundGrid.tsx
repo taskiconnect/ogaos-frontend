@@ -6,7 +6,9 @@ import { cn } from '@/lib/utils'
 interface BackgroundGridProps {
   className?: string
   overlayOpacity?: number
+  /** @deprecated gridlines were removed; kept so existing callers compile */
   gridOpacity?: number
+  /** @deprecated gridlines were removed; kept so existing callers compile */
   gridSize?: number
   children: React.ReactNode
 }
@@ -14,24 +16,10 @@ interface BackgroundGridProps {
 export function BackgroundGrid({
   className,
   overlayOpacity = 0.32,
-  gridOpacity = 0.055,
-  gridSize = 52,
   children,
 }: BackgroundGridProps) {
   return (
     <div className={cn('relative w-full h-full overflow-hidden isolate', className)}>
-      {/* Subtle grid lines using brand blue */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, rgba(63, 154, 245, ${gridOpacity}) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(63, 154, 245, ${gridOpacity}) 1px, transparent 1px)
-          `,
-          backgroundSize: `${gridSize}px ${gridSize}px`,
-        }}
-      />
-
       {/* Soft radial overlay */}
       <div
         className="absolute inset-0 pointer-events-none"

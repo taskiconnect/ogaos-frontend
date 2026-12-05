@@ -1,184 +1,215 @@
 'use client'
 
 import { verifyPaymentReference } from '@/lib/api/subscription'
+import { useQueryClient } from '@tanstack/react-query'
 import { useSubscription } from '@/lib/hooks/useSubscription'
-import { AlertCircle, Loader2, RefreshCw } from 'lucide-react'
+import { AlertCircle, Clock, Loader2, RefreshCw } from 'lucide-react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
-type Stage = 'verifying' | 'activating' | 'error'
+type Stage = 'verifying' | 'waiting' | 'pending' | 'failed' | 'error'
+
+const POLL_MS = 3000
+const MAX_ATTEMPTS = 30 // about 90 seconds before we stop checking automatically
+
+/**
+ * Outcomes where the payment may still succeed or has already succeeded.
+ * The user must never be told "failed" for these; we keep checking instead.
+ * 402 is kept for older backends that used it for "not completed yet".
+ */
+const STILL_CONFIRMING = new Set([
+  'PAYMENT_PENDING',
+  'PAYMENT_RECEIVED_PROCESSING',
+  'PROVIDER_UNAVAILABLE',
+  'SERVICE_UNAVAILABLE',
+  'TIMEOUT',
+  'OUTCOME_UNKNOWN',
+  'INTERNAL_ERROR',
+])
+
+type VerifyError = {
+  response?: { status?: number; data?: { message?: string; error?: { code?: string; message?: string } } }
+}
+
+function classify(err: unknown): { kind: 'retry' | 'failed' | 'error'; message?: string } {
+  const e = err as VerifyError
+  const res = e?.response
+  // No response (network drop or timeout): the outcome is unknown, keep checking.
+  if (!res || res.status === undefined) return { kind: 'retry' }
+  const code = res.data?.error?.code
+  const message = res.data?.error?.message ?? res.data?.message
+  if (code === 'PAYMENT_FAILED') return { kind: 'failed', message }
+  if ((code && STILL_CONFIRMING.has(code)) || (!code && (res.status === 402 || (res.status ?? 0) >= 500))) {
+    return { kind: 'retry', message }
+  }
+  return { kind: 'error', message }
+}
 
 export default function SubscriptionCallbackContent() {
   const router = useRouter()
   const params = useSearchParams()
   const reference = params.get('reference')
-
   const { subscription, refetch } = useSubscription()
+  const queryClient = useQueryClient()
+
   const [stage, setStage] = useState<Stage>('verifying')
-  const [errMsg, setErrMsg] = useState<string>()
-  const [tries, setTries] = useState(0)
+  const [message, setMessage] = useState<string>()
+  const [attempt, setAttempt] = useState(0)
+  const [runId, setRunId] = useState(0) // bump to start checking again
+
+  const refetchRef = useRef(refetch)
+  useEffect(() => {
+    refetchRef.current = refetch
+  }, [refetch])
 
   useEffect(() => {
     if (!reference) {
       router.replace('/dashboard/subscription')
       return
     }
-
     let cancelled = false
-    let interval: NodeJS.Timeout | null = null
+    let timer: ReturnType<typeof setTimeout> | undefined
 
-    async function run() {
-      console.log('🔄 [Callback] Starting verification for reference:', reference)
-
-      // Step 1: Verify with backend
-      try {
-        setStage('verifying')
-        await verifyPaymentReference({ reference: reference! })
-        console.log('✅ [Callback] verifyPaymentReference succeeded')
-      } catch (err: any) {
-        const status = err?.response?.status
-        console.log('⚠️ [Callback] verify failed with status:', status)
-
-        if (status === 402) {
-          console.warn('[Callback] Payment not yet completed on Paystack → polling')
-        } else if (status !== undefined) {
-          if (!cancelled) {
-            setErrMsg(
-              err?.response?.data?.message ?? 'Verification failed. Please contact support.',
-            )
-            setStage('error')
-          }
-          return
-        }
-      }
-
+    // Verify is idempotent on the backend: calling it again after success is
+    // harmless, and if the webhook has not arrived yet it activates the plan.
+    const check = async (n: number) => {
       if (cancelled) return
-
-      // Step 2: Poll until plan upgrades
-      setStage('activating')
-      setTries(0)
-
-      interval = setInterval(async () => {
-        if (cancelled) {
-          if (interval) clearInterval(interval)
+      setAttempt(n)
+      try {
+        await verifyPaymentReference({ reference })
+        if (cancelled) return
+        await refetchRef.current().catch(() => undefined)
+        void queryClient.invalidateQueries({ queryKey: ['entitlements'] })
+        router.replace('/dashboard/subscription/success')
+      } catch (err) {
+        if (cancelled) return
+        const outcome = classify(err)
+        if (outcome.kind === 'failed') {
+          setMessage(outcome.message)
+          setStage('failed')
           return
         }
-
-        const currentTry = tries + 1
-        setTries(currentTry)
-        console.log(
-          `🔄 [Callback] Poll #${currentTry} – current plan: ${subscription?.plan ?? 'free'}`,
-        )
-
-        try {
-          const res = await refetch()
-          const plan = res?.data?.data?.plan
-
-          if (plan && plan !== 'free') {
-            console.log('🎉 [Callback] Plan upgraded to', plan, '– redirecting to success')
-            if (interval) clearInterval(interval)
-            router.replace('/dashboard/subscription/success')
-            return
-          }
-        } catch (e) {
-          console.warn('[Callback] Poll error (ignored):', e)
+        if (outcome.kind === 'error') {
+          setMessage(outcome.message)
+          setStage('error')
+          return
         }
-
-        // Safety net
-        if (currentTry >= 30) {
-          if (interval) clearInterval(interval)
-          if (!cancelled) {
-            setErrMsg(
-              'We could not confirm your subscription after 75 seconds. ' +
-                'Your payment may still be processing. Please check again or contact support with this reference.',
-            )
-            setStage('error')
-          }
+        if (n >= MAX_ATTEMPTS) {
+          setMessage(outcome.message)
+          setStage('pending')
+          return
         }
-      }, 2500)
+        setStage('waiting')
+        setMessage(outcome.message)
+        timer = setTimeout(() => void check(n + 1), POLL_MS)
+      }
     }
 
-    run()
-
+    setStage('verifying')
+    void check(1)
     return () => {
       cancelled = true
-      if (interval) clearInterval(interval)
+      if (timer) clearTimeout(timer)
     }
-  }, [reference, router, refetch, subscription?.plan]) // subscription?.plan added so UI updates live
+  }, [reference, router, runId, queryClient])
 
-  // Error state
-  if (stage === 'error') {
+  const checkAgain = useCallback(() => setRunId((n) => n + 1), [])
+
+  const refLine = reference ? (
+    <p className="mt-4 break-all font-mono text-xs text-gray-500">Payment reference: {reference}</p>
+  ) : null
+
+  if (stage === 'failed' || stage === 'error') {
+    const failed = stage === 'failed'
     return (
-      <div className="max-w-2xl mx-auto rounded-3xl border border-white/10 bg-white/2 p-10 text-center">
-        <div className="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center mx-auto">
-          <AlertCircle className="w-6 h-6 text-red-400" />
+      <div className="mx-auto max-w-2xl rounded-3xl border border-white/10 bg-white/2 p-10 text-center">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-red-500/20 bg-red-500/10">
+          <AlertCircle className="h-6 w-6 text-red-400" />
         </div>
-
-        <h1 className="mt-5 text-2xl font-bold text-white">Something went wrong</h1>
-        <p className="mt-2 text-sm text-gray-400">{errMsg}</p>
-
-        {reference && (
-          <p className="mt-4 text-xs text-gray-500 font-mono break-all">Ref: {reference}</p>
-        )}
-
-        <div className="mt-8 flex gap-3 justify-center">
+        <h1 className="mt-5 text-2xl font-bold text-white">
+          {failed ? 'Payment not completed' : 'We could not confirm this payment'}
+        </h1>
+        <p className="mt-2 text-sm text-gray-400">
+          {message ??
+            (failed
+              ? 'We could not complete your payment. Please check your payment details or try another method.'
+              : 'Please contact support with your payment reference.')}
+        </p>
+        {refLine}
+        <div className="mt-8 flex justify-center gap-3">
           <button
             onClick={() => router.replace('/dashboard/subscription')}
-            className="px-6 py-2.5 rounded-xl bg-white/10 text-white text-sm font-semibold hover:bg-white/20 transition-colors"
+            className="rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
           >
-            Back to Subscription
+            {failed ? 'Try again' : 'Back to subscription'}
+          </button>
+          {!failed && (
+            <button
+              onClick={checkAgain}
+              className="flex items-center gap-2 rounded-xl bg-white/10 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+            >
+              <RefreshCw className="h-4 w-4" />
+              Check again
+            </button>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  if (stage === 'pending') {
+    return (
+      <div className="mx-auto max-w-2xl rounded-3xl border border-white/10 bg-white/2 p-10 text-center">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/20 bg-amber-500/10">
+          <Clock className="h-6 w-6 text-amber-400" />
+        </div>
+        <h1 className="mt-5 text-2xl font-bold text-white">Your payment is still being confirmed</h1>
+        <p className="mt-2 text-sm text-gray-400">
+          {message ??
+            'This can take a few minutes. You do not need to pay again. Your package will activate automatically once the payment is confirmed.'}
+        </p>
+        {refLine}
+        <div className="mt-8 flex justify-center gap-3">
+          <button
+            onClick={checkAgain}
+            className="flex items-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary/90"
+          >
+            <RefreshCw className="h-4 w-4" />
+            Check again
           </button>
           <button
-            onClick={() => window.location.reload()}
-            className="px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary/90 transition-colors flex items-center gap-2"
+            onClick={() => router.replace('/dashboard')}
+            className="rounded-xl bg-white/10 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
           >
-            <RefreshCw className="w-4 h-4" />
-            Retry
+            Go to dashboard
           </button>
         </div>
       </div>
     )
   }
 
-  // Loading state
   return (
-    <div className="max-w-2xl mx-auto rounded-3xl border border-white/10 bg-white/2 p-10 text-center">
-      <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto">
-        <Loader2 className="w-6 h-6 text-primary animate-spin" />
+    <div className="mx-auto max-w-2xl rounded-3xl border border-white/10 bg-white/2 p-10 text-center">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
       </div>
-
       <h1 className="mt-5 text-2xl font-bold text-white">
-        {stage === 'verifying' ? 'Verifying your payment…' : 'Activating your subscription…'}
+        {stage === 'verifying' ? 'Confirming your payment…' : 'Your payment is being confirmed…'}
       </h1>
       <p className="mt-2 text-sm text-gray-400">
         {stage === 'verifying'
-          ? 'Confirming transaction with Paystack.'
-          : 'Please wait while we activate your new plan.'}
+          ? 'This usually takes a few seconds. Please keep this page open.'
+          : 'You do not need to pay again. We will activate your package as soon as the payment is confirmed.'}
       </p>
-
-      {reference && (
-        <p className="mt-4 text-xs text-gray-500 font-mono break-all">Ref: {reference}</p>
-      )}
-
+      {refLine}
       <div className="mt-6 text-xs text-gray-600">
-        Current plan: <span className="capitalize font-medium">{subscription?.plan ?? 'free'}</span>
+        Current package: <span className="font-medium capitalize">{subscription?.plan ?? 'free'}</span>
       </div>
-
-      {stage === 'activating' && (
-        <div className="mt-8">
-          <button
-            onClick={() => refetch()}
-            className="inline-flex items-center gap-2 px-5 py-2 text-sm font-medium text-gray-400 hover:text-white transition-colors"
-          >
-            <RefreshCw className="w-4 h-4" />
-            Check status now
-          </button>
-        </div>
+      {stage === 'waiting' && (
+        <p className="mt-8 text-[10px] text-gray-500">
+          Check {attempt} of {MAX_ATTEMPTS}
+        </p>
       )}
-
-      <p className="mt-8 text-[10px] text-gray-500">
-        Attempt {tries} of 30 • This usually takes less than 30 seconds
-      </p>
     </div>
   )
 }

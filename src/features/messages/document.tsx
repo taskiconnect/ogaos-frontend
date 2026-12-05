@@ -79,3 +79,31 @@ export function formatMessageDate(value: string) {
     ? "Date unavailable"
     : date.toLocaleString("en-NG");
 }
+
+/** Plain text of a message, for previews. Formatting is dropped. */
+export function documentToPlainText(document: MessageDocument) {
+  return document
+    .map((b) => b.runs.map((r) => r.text).join(""))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** A one- or two-line teaser; the full message is shown only when opened. */
+export function messageSnippet(document: MessageDocument, max = 140) {
+  const text = documentToPlainText(document);
+  return text.length > max ? `${text.slice(0, max).trimEnd()}…` : text;
+}
+
+/** Short relative date for lists ("Just now", "3h ago", "12 Nov"). */
+export function formatShortDate(value: string) {
+  const date = new Date(value.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00"));
+  if (Number.isNaN(date.getTime())) return "";
+  const diff = Date.now() - date.getTime();
+  const minutes = Math.floor(diff / 60000);
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  return date.toLocaleDateString("en-NG", { day: "numeric", month: "short" });
+}

@@ -152,16 +152,6 @@ export default function FeaturesPage() {
 
       {/* Hero */}
       <section className="relative py-20 md:py-32 bg-linear-to-br from-black via-gray-950 to-black">
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage: `
-              linear-gradient(to right, rgba(0, 43, 157, 0.08) 1px, transparent 1px),
-              linear-gradient(to bottom, rgba(0, 43, 157, 0.08) 1px, transparent 1px)
-            `,
-            backgroundSize: '64px 64px',
-          }}
-        />
 
         <div className="relative z-10 container mx-auto px-5 sm:px-6 lg:px-8 text-center pt-16">
           <motion.div

@@ -41,7 +41,7 @@ export function completeRequest(hash: string) {
 export function requiresIdempotency(method: string, path: string) {
   return (
     ["post", "put", "patch", "delete"].includes(method.toLowerCase()) &&
-    /^\/(?:api\/)?(?:sales|debts|invoices|products|customers|expenses|stores|admin\/messages|subscriptions\/initiate)(?:\/|\?|$)/.test(
+    /^\/(?:api\/)?(?:sales|debts|invoices|products|customers|expenses|stores|attendance|fees|admin\/messages|subscriptions\/initiate)(?:\/|\?|$)/.test(
       path,
     )
   );

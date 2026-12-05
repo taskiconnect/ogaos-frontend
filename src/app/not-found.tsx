@@ -14,17 +14,6 @@ export default function NotFound() {
       {/* Navbar */}
       <LandingHeader />
 
-      {/* Geometric grid – same as PricingSection */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, rgba(63, 154, 245, 0.10) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(63, 154, 245, 0.10) 1px, transparent 1px)
-          `,
-          backgroundSize: '64px 64px',
-        }}
-      />
 
       {/* Main 404 content */}
       <div className="relative z-10 flex min-h-[calc(100vh-80px)] items-center justify-center px-5 py-16 md:py-24">

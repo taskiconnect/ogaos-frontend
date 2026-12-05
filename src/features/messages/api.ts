@@ -12,6 +12,8 @@ export type MessagePayload = {
   document: MessageDocument;
   user_ids: string[];
   all: boolean;
+  in_app: boolean; // inbox and notification bell
+  popup: boolean; // in-app message also opens as a pop-up
   email: boolean;
 };
 export type AudiencePreview = { count: number; confirmation: string };
@@ -21,6 +23,9 @@ export type SentMessage = {
   created_at: string;
   recipients: number;
   read_count: number;
+  in_app?: boolean;
+  popup?: boolean;
+  email?: boolean;
 };
 export type InboxMessage = {
   id: string;
@@ -28,6 +33,7 @@ export type InboxMessage = {
   document: MessageDocument;
   created_at: string;
   read_at: string | null;
+  popup?: boolean;
 };
 export async function findRecipients(q: string) {
   return (

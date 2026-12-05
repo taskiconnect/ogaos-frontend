@@ -10,10 +10,10 @@ import {
   LayoutDashboard,
   Mail,
   LogOut,
+  Package,
   Menu,
   ShieldCheck,
   TicketPercent,
-  UserCog,
   X,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -31,6 +31,7 @@ const NAV_GROUPS = [
     items: [
       { label: 'Admins', href: '/admin/dashboard/admins', icon: ShieldCheck },
       { label: 'Businesses', href: '/admin/dashboard/businesses', icon: Building2 },
+      { label: 'Packages', href: '/admin/dashboard/packages', icon: Package },
       { label: 'Coupons', href: '/admin/dashboard/coupons', icon: TicketPercent },
     ],
   },
@@ -131,21 +132,20 @@ function SidebarInner({
         )}
       >
         {!collapsed && (
-          <Link href="/admin/dashboard" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center">
-              <UserCog className="w-4 h-4 text-primary" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-white leading-none">OgaOS Admin</p>
-              <p className="text-[11px] text-gray-500 mt-1 leading-none">Control Panel</p>
-            </div>
+          <Link href="/admin/dashboard" className="flex items-center gap-2.5" aria-label="OgaOS admin dashboard">
+            {/* eslint-disable-next-line @next/next/no-img-element -- same remote logo as the site header */}
+            <img src="https://ik.imagekit.io/jwrqb9lqx/TaskiConnect%20Website/OgaOS%20logo.png" alt="OgaOS" className="h-8 w-auto object-contain" />
+            <span className="rounded-md border border-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400">
+              Admin
+            </span>
           </Link>
         )}
 
         {collapsed && (
-          <div className="w-9 h-9 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center">
-            <UserCog className="w-4 h-4 text-primary" />
-          </div>
+          <Link href="/admin/dashboard" aria-label="OgaOS admin dashboard">
+            {/* eslint-disable-next-line @next/next/no-img-element -- static brand mark */}
+            <img src="/android-chrome-192x192.png" alt="OgaOS" className="size-9 rounded-xl" />
+          </Link>
         )}
 
         {onCollapse && (

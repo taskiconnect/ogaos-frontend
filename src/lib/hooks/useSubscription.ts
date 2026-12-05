@@ -18,7 +18,8 @@ const PLAN_RANK: Record<SubscriptionPlan, number> = {
   free: 0,
   growth: 1,
   pro: 2,
-  custom: 3,
+  premium: 3,
+  custom: 4,
 };
 
 function hasRequiredPlan(

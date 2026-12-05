@@ -13,17 +13,6 @@ export default function LoginPage() {
     <div className="relative min-h-screen bg-black text-white overflow-hidden">
       <LandingHeader />
 
-      {/* Grid background */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, rgba(0,43,157,0.08) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(0,43,157,0.08) 1px, transparent 1px)
-          `,
-          backgroundSize: '64px 64px',
-        }}
-      />
 
       {/* Radial glow */}
       <div

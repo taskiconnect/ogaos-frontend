@@ -1,3 +1,6 @@
+// Fallback copy for packages, used only until the live package list loads
+// from the API (GET /api/public/plans). Prices and features shown to customers
+// come from the server; edit packages in Admin → Packages, not here.
 import type { SubscriptionPlan } from '@/lib/api/types'
 export const PLAN_META: Record<
   SubscriptionPlan,
@@ -57,11 +60,18 @@ export const PLAN_META: Record<
     ],
     cta: 'Choose Pro',
   },
+  premium: {
+    label: 'Premium',
+    monthlyPrice: 6500,
+    description: 'The complete OgaOS experience, including every new feature',
+    features: ['Everything in Pro', 'Every new feature as it is released', 'Unlimited staff, stores, products and customers'],
+    cta: 'Choose Premium',
+  },
   custom: {
     label: 'Custom',
     monthlyPrice: 0,
     description: 'For businesses that need tailored pricing and flexible limits',
-    features: ['Everything in Pro', 'Custom pricing', 'Custom limits', 'Dedicated onboarding'],
+    features: ['Only the features you need', 'A price agreed with our team', 'Limits set for your business'],
     cta: 'Contact Sales',
   },
 }

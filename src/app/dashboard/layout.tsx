@@ -1,7 +1,9 @@
 'use client'
 import SubscriptionNotice from '@/features/messages/SubscriptionNotice'
+import BottomNav from '@/components/dashboard/BottomNav'
 import DashboardHeader from '@/components/dashboard/DashboardHeader'
 import Sidebar from '@/components/dashboard/Sidebar'
+import DashboardPopups from '@/features/dashboard/DashboardPopups'
 import { PlanAccess } from '@/features/dashboard/PlanAccess'
 import { useMe } from '@/lib/hooks/useMe'
 import { useAuthStore } from '@/stores/authStore'
@@ -24,11 +26,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Sidebar />
-      <div className="lg:pl-72">
+      <div className="pb-20 md:pb-0 lg:pl-72">
         <DashboardHeader />
         <SubscriptionNotice />
         <PlanAccess>{children}</PlanAccess>
+        <DashboardPopups />
       </div>
+      <BottomNav />
     </div>
   )
 }

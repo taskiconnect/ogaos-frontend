@@ -12,17 +12,6 @@ const benefits = [
 export function UpgradeHero() {
   return (
     <section className="relative py-16 md:py-24 overflow-hidden bg-linear-to-br from-[#060b28] via-[#0c1550] to-black">
-      {/* Subtle geometric grid – visible on dark bg */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-20"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, rgba(28, 53, 234, 0.18) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(28, 53, 234, 0.18) 1px, transparent 1px)
-          `,
-          backgroundSize: '60px 60px',
-        }}
-      />
 
       {/* Main content – compact */}
       <div className="relative z-10 container mx-auto px-5 sm:px-6 lg:px-8 text-center">

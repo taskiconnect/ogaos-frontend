@@ -1,10 +1,16 @@
 'use client'
 
+import { SECTION_FEATURE } from '@/features/dashboard/PlanAccess'
+import { useInbox } from '@/features/messages/useInbox'
+import { useEntitlements } from '@/lib/hooks/useEntitlements'
 import { logoutUser } from '@/lib/api/auth'
 import { cn, getInitials } from '@/lib/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
+  Zap,
+  CalendarClock,
+  Clock,
   Briefcase,
   ChevronLeft,
   ChevronRight,
@@ -12,6 +18,8 @@ import {
   Landmark,
   LayoutDashboard,
   Mail,
+  FileBarChart,
+  LockKeyhole,
   LogOut,
   Menu,
   Package,
@@ -27,21 +35,30 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+
+/** The phone bottom bar's "More" button opens the side menu with this event. */
+export const OPEN_MENU_EVENT = 'ogaos:open-menu'
 import { toast } from 'sonner'
 
 const NAV_GROUPS = [
   {
     label: 'Overview',
-    items: [{ label: 'Messages', href: '/dashboard/messages', icon: Mail }, { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard }],
+    items: [
+      { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+      { label: 'Summaries', href: '/dashboard/reports', icon: FileBarChart },
+      { label: 'Messages', href: '/dashboard/messages', icon: Mail },
+    ],
   },
   {
     label: 'Finance',
     items: [
+      { label: 'Sell', href: '/dashboard/sell', icon: Zap },
       { label: 'Sales', href: '/dashboard/sales', icon: ShoppingCart },
       { label: 'Invoices', href: '/dashboard/invoices', icon: Receipt },
       { label: 'Expenses', href: '/dashboard/expenses', icon: TrendingDown },
       { label: 'Debts', href: '/dashboard/debts', icon: Landmark },
+      { label: 'Monthly fees', href: '/dashboard/fees', icon: CalendarClock },
     ],
   },
   {
@@ -57,6 +74,7 @@ const NAV_GROUPS = [
     items: [
       { label: 'Customers', href: '/dashboard/customers', icon: Users },
       { label: 'Staff', href: '/dashboard/staff', icon: UserCog },
+      { label: 'Attendance', href: '/dashboard/attendance', icon: Clock },
       { label: 'Recruitment', href: '/dashboard/recruitment', icon: Briefcase },
     ],
   },
@@ -75,9 +93,11 @@ interface NavItemProps {
   label: string
   collapsed: boolean
   active: boolean
+  badge?: number
+  locked?: boolean
 }
 
-function NavItem({ href, icon: Icon, label, collapsed, active }: NavItemProps) {
+function NavItem({ href, icon: Icon, label, collapsed, active, badge = 0, locked = false }: NavItemProps) {
   return (
     <Link
       href={href}
@@ -93,7 +113,12 @@ function NavItem({ href, icon: Icon, label, collapsed, active }: NavItemProps) {
         <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-primary rounded-r-full" />
       )}
 
-      <Icon className={cn('w-4 h-4 shrink-0', active ? 'text-primary' : '')} />
+      <span className="relative shrink-0">
+        <Icon className={cn('w-4 h-4', active ? 'text-primary' : '')} />
+        {badge > 0 && collapsed && (
+          <span className="absolute -right-1 -top-1 size-2 rounded-full bg-red-500" aria-hidden />
+        )}
+      </span>
 
       <AnimatePresence initial={false}>
         {!collapsed && (
@@ -109,6 +134,19 @@ function NavItem({ href, icon: Icon, label, collapsed, active }: NavItemProps) {
         )}
       </AnimatePresence>
 
+      {locked && !collapsed && (
+        <LockKeyhole className="ml-auto size-3.5 shrink-0 text-gray-600" aria-label="Not on your package" />
+      )}
+
+      {badge > 0 && !collapsed && (
+        <span
+          className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white"
+          aria-label={`${badge} unread`}
+        >
+          {badge > 9 ? '9+' : badge}
+        </span>
+      )}
+
       {collapsed && (
         <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-lg bg-gray-900 border border-white/10 text-xs font-medium whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-50 shadow-xl text-white">
           {label}
@@ -121,6 +159,12 @@ function NavItem({ href, icon: Icon, label, collapsed, active }: NavItemProps) {
 function SidebarInner({ collapsed, onCollapse }: { collapsed: boolean; onCollapse?: () => void }) {
   const pathname = usePathname()
   const { user, clearAuth } = useAuthStore()
+  const { unread } = useInbox()
+  const ent = useEntitlements()
+  const isLocked = (href: string) => {
+    const section = SECTION_FEATURE[href.split('/')[2] ?? '']
+    return !!section && !!ent.entitlements && !ent.has(section.feature)
+  }
   const router = useRouter()
 
   const isActive = (href: string) =>
@@ -147,17 +191,17 @@ function SidebarInner({ collapsed, onCollapse }: { collapsed: boolean; onCollaps
         )}
       >
         {!collapsed && (
-          <Link href="/dashboard" className="flex items-center gap-2.5">
-            <span className="text-2xl font-bold tracking-tight text-white">
-              Oga<span className="text-blue-400">OS</span>
-            </span>
+          <Link href="/dashboard" className="flex items-center gap-2.5" aria-label="OgaOS dashboard">
+            {/* eslint-disable-next-line @next/next/no-img-element -- same remote logo as the site header */}
+            <img src="https://ik.imagekit.io/jwrqb9lqx/TaskiConnect%20Website/OgaOS%20logo.png" alt="OgaOS" className="h-8 w-auto object-contain" />
           </Link>
         )}
 
         {collapsed && (
-          <span className="grid size-9 place-items-center rounded-xl bg-blue-600 font-bold text-white">
-            O
-          </span>
+          <Link href="/dashboard" aria-label="OgaOS dashboard">
+            {/* eslint-disable-next-line @next/next/no-img-element -- static brand mark */}
+            <img src="/android-chrome-192x192.png" alt="OgaOS" className="size-9 rounded-xl" />
+          </Link>
         )}
 
         {onCollapse && (
@@ -196,7 +240,7 @@ function SidebarInner({ collapsed, onCollapse }: { collapsed: boolean; onCollaps
                 .filter(
                   (item) =>
                     user?.role === 'owner' ||
-                    !['/dashboard/settings', '/dashboard/staff', '/dashboard/digital'].includes(
+                    !['/dashboard/settings', '/dashboard/staff', '/dashboard/digital', '/dashboard/reports'].includes(
                       item.href,
                     ),
                 )
@@ -208,6 +252,8 @@ function SidebarInner({ collapsed, onCollapse }: { collapsed: boolean; onCollaps
                     label={item.label}
                     collapsed={collapsed}
                     active={isActive(item.href)}
+                    badge={item.href === '/dashboard/messages' ? unread : 0}
+                    locked={isLocked(item.href)}
                   />
                 ))}
             </div>
@@ -264,13 +310,22 @@ function SidebarInner({ collapsed, onCollapse }: { collapsed: boolean; onCollaps
 export default function Sidebar() {
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const pathname = usePathname()
+
+  useEffect(() => {
+    const open = () => setMobileOpen(true)
+    window.addEventListener(OPEN_MENU_EVENT, open)
+    return () => window.removeEventListener(OPEN_MENU_EVENT, open)
+  }, [])
+  // Close the phone menu after moving to another page.
+  useEffect(() => setMobileOpen(false), [pathname])
 
   return (
     <>
-      {/* Mobile trigger */}
+      {/* Tablet trigger. Phones use the bottom bar's "More" button instead. */}
       <button
         onClick={() => setMobileOpen(true)}
-        className="lg:hidden fixed top-4 left-4 z-30 w-9 h-9 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-gray-300 hover:text-white transition-all"
+        className="hidden md:flex lg:hidden fixed top-4 left-4 z-30 w-9 h-9 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-gray-300 hover:text-white transition-all"
         aria-label="Open menu"
       >
         <Menu className="w-4 h-4" />

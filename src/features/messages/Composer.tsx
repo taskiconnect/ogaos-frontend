@@ -11,13 +11,8 @@ import {
   sendMessage,
   sentMessages,
 } from "./api";
-import {
-  Block,
-  DocumentView,
-  formatMessageDate,
-  Run,
-  safeLink,
-} from "./document";
+import { Block, DocumentView, formatMessageDate, safeLink } from "./document";
+import RichTextEditor from "./RichTextEditor";
 const field = "w-full rounded-xl border border-border bg-background p-3";
 const button =
   "rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-40";
@@ -29,13 +24,18 @@ export default function Composer() {
   const [subject, setSubject] = useState("");
   const [blocks, setBlocks] = useState<Block[]>([emptyBlock()]);
   const [all, setAll] = useState(false);
-  const [email, setEmail] = useState(false);
+  type Channel = "both" | "in_app" | "email";
+  const [channel, setChannel] = useState<Channel>("in_app");
+  const [popup, setPopup] = useState(false);
+  const inApp = channel !== "email";
+  const email = channel !== "in_app";
   const [selected, setSelected] = useState<Recipient[]>([]);
   const [search, setSearch] = useState("");
   const [term, setTerm] = useState("");
   const [preview, setPreview] = useState<AudiencePreview | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [resetSignal, setResetSignal] = useState(0);
   useEffect(() => {
     const timer = setTimeout(() => setTerm(search), 300);
     return () => clearTimeout(timer);
@@ -55,26 +55,12 @@ export default function Composer() {
     setPreview(null);
     setNotice("");
   }
-  function updateRun(b: number, r: number, change: Partial<Run>) {
-    edit(() =>
-      setBlocks((prev) =>
-        prev.map((block, i) =>
-          i === b
-            ? {
-                ...block,
-                runs: block.runs.map((run, j) =>
-                  j === r ? { ...run, ...change } : run,
-                ),
-              }
-            : block,
-        ),
-      ),
-    );
-  }
   const payload: MessagePayload = {
     subject: subject.trim(),
     document: blocks,
     all,
+    in_app: inApp,
+    popup: inApp && popup,
     email,
     user_ids: all ? [] : selected.map((u) => u.id).sort(),
   };
@@ -82,6 +68,7 @@ export default function Composer() {
     new TextEncoder().encode(payload.subject).length <= 160 &&
     !!payload.subject &&
     (all || (selected.length > 0 && selected.length <= 1000)) &&
+    blocks.length <= 100 &&
     blocks.some((b) => b.runs.some((r) => r.text.trim())) &&
     new TextEncoder().encode(
       blocks.flatMap((b) => b.runs.map((r) => r.text)).join(""),
@@ -98,10 +85,13 @@ export default function Composer() {
           confirmation: preview.confirmation,
         });
         setNotice(
-          `Message sent to ${result.recipients} users.${email ? " Email delivery is queued." : ""}`,
+          `Message sent to ${result.recipients} users${
+            channel === "email" ? " by email." : channel === "both" ? " in the app and by email." : " in the app."
+          }${inApp && popup ? " It will open as a pop-up." : ""}`,
         );
         setSubject("");
         setBlocks([emptyBlock()]);
+        setResetSignal((n) => n + 1);
         setSelected([]);
         setAll(false);
         setPreview(null);
@@ -156,15 +146,46 @@ export default function Composer() {
             />{" "}
             All active users
           </label>
-          <label>
+        </div>
+        <fieldset className="space-y-3 rounded-xl border border-border p-4">
+          <legend className="px-1 font-semibold">How should it be delivered?</legend>
+          {(
+            [
+              ["in_app", "In the app only", "Appears in their Messages and the notification bell."],
+              ["email", "Email only", "Sent to their email address. Nothing appears in the app."],
+              ["both", "In the app and by email", "Both of the above."],
+            ] as const
+          ).map(([value, label, hint]) => (
+            <label key={value} className="flex items-start gap-3">
+              <input
+                type="radio"
+                name="channel"
+                className="mt-1"
+                checked={channel === value}
+                onChange={() => edit(() => setChannel(value))}
+              />
+              <span>
+                {label}
+                <span className="block text-sm text-muted-foreground">{hint}</span>
+              </span>
+            </label>
+          ))}
+          <label className={`flex items-start gap-3 border-t border-border pt-3 ${inApp ? "" : "opacity-40"}`}>
             <input
               type="checkbox"
-              checked={email}
-              onChange={(e) => edit(() => setEmail(e.target.checked))}
-            />{" "}
-            Also send by email
+              className="mt-1"
+              disabled={!inApp}
+              checked={inApp && popup}
+              onChange={(e) => edit(() => setPopup(e.target.checked))}
+            />
+            <span>
+              Show as a pop-up
+              <span className="block text-sm text-muted-foreground">
+                Opens on their screen the next time they use OgaOS, until they close it.
+              </span>
+            </span>
           </label>
-        </div>
+        </fieldset>
         {!all && (
           <section className="space-y-3">
             <label className="block">
@@ -238,137 +259,25 @@ export default function Composer() {
             </div>
           </section>
         )}
-        <section className="space-y-4">
+        <section className="space-y-3">
           <h2 className="font-semibold">Message content</h2>
           <p className="text-sm text-muted-foreground">
-            Add text segments within a block to format individual phrases.
+            Select text and use the toolbar, or press Ctrl/⌘+B, I, U or K.
+            Pasted text arrives unformatted.
           </p>
-          {blocks.map((b, i) => (
-            <div
-              key={i}
-              className="space-y-3 rounded-xl border border-border p-3"
-            >
-              <div className="flex justify-between gap-3">
-                <select
-                  aria-label={`Block ${i + 1} style`}
-                  className="rounded border border-border bg-background p-2"
-                  value={b.kind}
-                  onChange={(e) =>
-                    edit(() =>
-                      setBlocks((prev) =>
-                        prev.map((v, j) =>
-                          j === i
-                            ? { ...v, kind: e.target.value as Block["kind"] }
-                            : v,
-                        ),
-                      ),
-                    )
-                  }
-                >
-                  {["paragraph", "heading", "quote", "bullet"].map((k) => (
-                    <option key={k}>{k}</option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  className={button}
-                  disabled={blocks.length === 1}
-                  onClick={() =>
-                    edit(() =>
-                      setBlocks((prev) => prev.filter((_, j) => j !== i)),
-                    )
-                  }
-                >
-                  Remove block
-                </button>
-              </div>
-              {b.runs.map((r, j) => (
-                <div key={j} className="space-y-2">
-                  <div className="flex flex-wrap gap-2">
-                    {(["bold", "italic", "underline", "strike"] as const).map(
-                      (mark) => (
-                        <button
-                          type="button"
-                          aria-pressed={!!r[mark]}
-                          key={mark}
-                          className={`${button} ${r[mark] ? "bg-blue-600 text-white" : ""}`}
-                          onClick={() => updateRun(i, j, { [mark]: !r[mark] })}
-                        >
-                          {mark}
-                        </button>
-                      ),
-                    )}
-                    {b.runs.length > 1 && (
-                      <button
-                        type="button"
-                        className={button}
-                        onClick={() =>
-                          edit(() =>
-                            setBlocks((prev) =>
-                              prev.map((v, k) =>
-                                k === i
-                                  ? {
-                                      ...v,
-                                      runs: v.runs.filter((_, n) => n !== j),
-                                    }
-                                  : v,
-                              ),
-                            ),
-                          )
-                        }
-                      >
-                        Remove segment
-                      </button>
-                    )}
-                  </div>
-                  <textarea
-                    aria-label={`Block ${i + 1}, text ${j + 1}`}
-                    className={field}
-                    rows={3}
-                    value={r.text}
-                    onChange={(e) => updateRun(i, j, { text: e.target.value })}
-                  />
-                  <input
-                    aria-label={`Block ${i + 1}, link ${j + 1}`}
-                    className={field}
-                    placeholder="Optional HTTPS link"
-                    value={r.link ?? ""}
-                    onChange={(e) => updateRun(i, j, { link: e.target.value })}
-                  />
-                  {r.link && !safeLink(r.link) && (
-                    <p role="alert" className="text-red-500">
-                      Use an HTTPS URL without embedded credentials.
-                    </p>
-                  )}
-                </div>
-              ))}
-              <button
-                type="button"
-                className={button}
-                onClick={() =>
-                  edit(() =>
-                    setBlocks((prev) =>
-                      prev.map((v, j) =>
-                        j === i ? { ...v, runs: [...v.runs, { text: "" }] } : v,
-                      ),
-                    ),
-                  )
-                }
-              >
-                Add text segment
-              </button>
-            </div>
-          ))}
-          <button
-            type="button"
-            className={button}
-            disabled={blocks.length >= 100}
-            onClick={() =>
-              edit(() => setBlocks((prev) => [...prev, emptyBlock()]))
+          <RichTextEditor
+            resetSignal={resetSignal}
+            disabled={busy}
+            onChange={(next) =>
+              edit(() => setBlocks(next.length ? next : [emptyBlock()]))
             }
-          >
-            Add block
-          </button>
+          />
+          {blocks.length > 100 && (
+            <p role="alert" className="text-sm text-red-500">
+              This message has {blocks.length} paragraphs. Keep it to 100 or
+              fewer.
+            </p>
+          )}
         </section>
         <section className="space-y-4 rounded-xl bg-background p-5">
           <h2 className="font-semibold">
@@ -388,7 +297,12 @@ export default function Composer() {
           <div className="rounded-xl border border-blue-500 p-4">
             <p>
               This message will reach <strong>{preview.count} users</strong>
-              {email ? " in their inbox and by email" : " in their inbox"}.
+              {channel === "email"
+                ? " by email only"
+                : channel === "both"
+                  ? " in the app and by email"
+                  : " in the app only"}
+              {inApp && popup ? ", shown as a pop-up" : ""}.
             </p>
             <button
               type="button"
@@ -422,7 +336,9 @@ export default function Composer() {
             <h3 className="font-semibold">{m.subject}</h3>
             <p className="text-sm text-muted-foreground">
               {formatMessageDate(m.created_at)} · {m.recipients} recipients ·{" "}
-              {m.read_count} read
+              {m.in_app === false ? "email only" : `${m.read_count} read`}
+              {m.email && m.in_app !== false ? " · also emailed" : ""}
+              {m.popup ? " · pop-up" : ""}
             </p>
           </article>
         ))}

@@ -38,17 +38,6 @@ const socialLinks = [
 export function Footer() {
   return (
     <footer className="relative bg-black text-gray-400 overflow-hidden pt-16 pb-24">
-      {/* Very subtle grid background */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-10"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, rgba(28, 53, 234, 0.08) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(28, 53, 234, 0.08) 1px, transparent 1px)
-          `,
-          backgroundSize: '50px 50px',
-        }}
-      />
 
       {/* Large fading "OgaOS" text – blends into black */}
       <div className="absolute inset-x-0 bottom-0 h-96 flex items-end justify-center pointer-events-none overflow-hidden">

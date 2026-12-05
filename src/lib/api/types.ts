@@ -217,7 +217,7 @@ export interface BusinessKeywordsResponse {
 
 // ─── Subscription ─────────────────────────────────────────────────────────────
 
-export type SubscriptionPlan = 'free' | 'growth' | 'pro' | 'custom'
+export type SubscriptionPlan = 'free' | 'growth' | 'pro' | 'premium' | 'custom'
 
 export type SubscriptionStatus = 'active' | 'expired' | 'cancelled' | 'grace_period'
 

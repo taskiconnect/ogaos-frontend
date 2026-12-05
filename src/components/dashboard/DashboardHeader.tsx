@@ -1,4 +1,5 @@
 'use client'
+import NotificationBell from '@/features/messages/NotificationBell'
 import { getInitials } from '@/lib/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { ArrowUpRight } from 'lucide-react'
@@ -17,6 +18,10 @@ const LABELS: Record<string, string> = {
   recruitment: 'Recruitment',
   settings: 'Settings',
   subscription: 'Subscription',
+  messages: 'Messages',
+  sell: 'Sell',
+  attendance: 'Attendance',
+  fees: 'Monthly fees',
 }
 export default function DashboardHeader() {
   const pathname = usePathname()
@@ -24,7 +29,7 @@ export default function DashboardHeader() {
   const name = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || 'Account'
   const title = LABELS[pathname.split('/')[2]] || 'Overview'
   return (
-    <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b border-border bg-background/90 pl-16 pr-5 backdrop-blur-xl lg:px-10">
+    <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b border-border bg-background/90 px-5 md:pl-16 backdrop-blur-xl lg:px-10">
       <nav aria-label="Breadcrumb" className="flex items-center gap-3 text-sm">
         <Link href="/dashboard" className="hidden text-muted-foreground sm:inline">
           Workspace
@@ -40,6 +45,7 @@ export default function DashboardHeader() {
           Manage plan
           <ArrowUpRight className="size-3.5" />
         </Link>
+        <NotificationBell />
         <Link
           href={user?.role === 'owner' ? '/dashboard/settings' : '/dashboard/sales'}
           aria-label={`Account: ${name}`}

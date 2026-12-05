@@ -4,6 +4,7 @@ import AccountControls from '@/features/messages/AccountControls'
 export const dynamic = 'force-dynamic'
 
 import CancelSubscriptionModal from '@/components/admin/business/CancelSubscriptionModal'
+import BusinessPackagePanel from '@/components/admin/packages/BusinessPackagePanel'
 import CompSubscriptionModal from '@/components/admin/business/CompSubscriptionModal'
 import ExtendSubscriptionModal from '@/components/admin/business/ExtendSubscriptionModal'
 import VerifyBusinessModal from '@/components/admin/business/VerifyBusinessModal'
@@ -408,6 +409,8 @@ export default function AdminBusinessDetailPage() {
                   </div>
                 </div>
               </div>
+
+              <BusinessPackagePanel businessId={businessId} businessName={business.name} />
             </>
           )}
         </main>

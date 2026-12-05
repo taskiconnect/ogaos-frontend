@@ -13,7 +13,7 @@ import { z } from 'zod'
 // ─── Schema ───────────────────────────────────────────────────────────────────
 
 const formSchema = z.object({
-  plan: z.enum(['free', 'growth', 'pro', 'custom'], {
+  plan: z.enum(['free', 'growth', 'pro', 'premium'], {
     error: 'Select a plan', // Zod v4: use `error` not `required_error`
   }),
   duration_days: z.coerce
@@ -27,6 +27,8 @@ type FormValues = z.infer<typeof formSchema>
 
 // ─── Plan options ─────────────────────────────────────────────────────────────
 
+// Custom packages are built in the "Custom package" panel, where the features
+// and price are chosen, so they are not offered here.
 const PLANS: {
   value: FormValues['plan']
   label: string
@@ -37,28 +39,28 @@ const PLANS: {
   {
     value: 'free',
     label: 'Free',
-    description: 'Default tier — 2 staff, 1 store, 20 products',
+    description: 'Basic tools; 5 sales and 5 new products a month',
     icon: Gift,
     cls: 'border-white/30 bg-white/10 text-gray-200',
   },
   {
     value: 'growth',
     label: 'Growth',
-    description: '5 staff, 3 stores, 100 products, debt & expense tracking',
+    description: 'Invoices, debts, customers, up to 5 staff and 100 products',
     icon: Sprout,
     cls: 'border-blue-500/30 bg-blue-500/10 text-blue-400',
   },
   {
     value: 'pro',
     label: 'Pro',
-    description: 'Unlimited stores/products, custom domain, priority support',
+    description: 'Branches, recruitment, expenses, up to 10 staff, unlimited products',
     icon: Rocket,
     cls: 'border-primary/30 bg-primary/10 text-primary',
   },
   {
-    value: 'custom',
-    label: 'Custom',
-    description: 'Negotiated limits for enterprise accounts',
+    value: 'premium',
+    label: 'Premium',
+    description: 'Every feature, including new ones as they are released',
     icon: Sparkles,
     cls: 'border-yellow-500/30 bg-yellow-500/10 text-yellow-400',
   },

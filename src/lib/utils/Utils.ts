@@ -120,67 +120,15 @@ export function getPlanLabel(plan: SubscriptionPlan | string): string {
 }
 
 export function isPaidPlan(plan: SubscriptionPlan | string): boolean {
-  return plan === 'growth' || plan === 'pro' || plan === 'custom'
+  return plan !== 'free'
 }
 
 export function isFreePlan(plan: SubscriptionPlan | string): boolean {
   return plan === 'free'
 }
 
-export function planSupportsFeature(plan: SubscriptionPlan | string, feature: string): boolean {
-  const planKey = String(plan) as SubscriptionPlan
-
-  const featureMap: Record<SubscriptionPlan, string[]> = {
-    free: ['digital_store', 'sales', 'products'],
-    growth: [
-      'digital_store',
-      'sales',
-      'products',
-      'ledger',
-      'invoices',
-      'debt_tracking',
-      'customers_basic',
-      'staff_management',
-    ],
-    pro: [
-      'digital_store',
-      'sales',
-      'products',
-      'ledger',
-      'invoices',
-      'debt_tracking',
-      'customers_basic',
-      'staff_management',
-      'recruitment',
-      'stores',
-      'identity_kyc',
-      'public_profile',
-      'expense_tracking',
-      'custom_domain',
-      'priority_support',
-    ],
-    custom: ['*'],
-  }
-
-  const features = featureMap[planKey]
-  if (!features) return false
-  if (features.includes('*')) return true
-  return features.includes(feature)
-}
-
-export function getRequiredPlanForFeature(feature: string): SubscriptionPlan {
-  const proOnly = new Set([
-    'recruitment',
-    'stores',
-    'identity_kyc',
-    'public_profile',
-    'expense_tracking',
-    'custom_domain',
-    'priority_support',
-  ])
-
-  return proOnly.has(feature) ? 'pro' : 'growth'
-}
+// Which package includes which feature is decided by the server. Use
+// useEntitlements() (lib/hooks/useEntitlements) to show or hide features.
 
 export function getFeatureLabel(feature?: string): string {
   const labels: Record<string, string> = {
