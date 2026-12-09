@@ -6,6 +6,7 @@ import {
   DocumentView,
   formatMessageDate,
   formatShortDate,
+  MessageButton,
   messageSnippet,
 } from "./document";
 import { useInbox } from "./useInbox";
@@ -50,12 +51,16 @@ export default function Inbox() {
         </button>
         <article className="space-y-5 rounded-2xl border border-border bg-card p-5 sm:p-7">
           <header className="space-y-1 border-b border-border pb-4">
+            {open.label && (
+              <p className="text-xs font-bold uppercase tracking-wider text-blue-500">{open.label}</p>
+            )}
             <h1 className="text-2xl font-semibold">{open.subject}</h1>
             <p className="text-xs text-muted-foreground">
               From OgaOS · {formatMessageDate(open.created_at)}
             </p>
           </header>
           <DocumentView document={open.document} />
+          <MessageButton label={open.button_label} url={open.button_url} />
         </article>
       </main>
     );

@@ -22,6 +22,8 @@ const LABELS: Record<string, string> = {
   sell: 'Sell',
   attendance: 'Attendance',
   fees: 'Monthly fees',
+  events: 'Events',
+  'check-in': 'Check in',
 }
 export default function DashboardHeader() {
   const pathname = usePathname()

@@ -8,6 +8,7 @@ import { cn, getInitials } from '@/lib/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
+  Ticket as TicketIcon,
   Zap,
   CalendarClock,
   Clock,
@@ -59,6 +60,7 @@ const NAV_GROUPS = [
       { label: 'Expenses', href: '/dashboard/expenses', icon: TrendingDown },
       { label: 'Debts', href: '/dashboard/debts', icon: Landmark },
       { label: 'Monthly fees', href: '/dashboard/fees', icon: CalendarClock },
+      { label: 'Events', href: '/dashboard/events', icon: TicketIcon },
     ],
   },
   {

@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: `Apply for ${job.title}`,
     description: `Submit your application for ${job.title}.`,
     alternates: {
-      canonical: `/careers/${job.slug}/apply`,
+      canonical: `/recruit/${job.slug}/apply`,
     },
   }
 }
@@ -41,7 +41,7 @@ export default async function ApplyPage({ params }: { params: Params }) {
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-6">
           <Button asChild variant="ghost" className="px-0">
-            <Link href={`/careers/${job.slug}`}>Back to job details</Link>
+            <Link href={`/recruit/${job.slug}`}>Back to job details</Link>
           </Button>
         </div>
 

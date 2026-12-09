@@ -1,6 +1,6 @@
 'use client'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
-import { DocumentView } from '@/features/messages/document'
+import { DocumentView, MessageButton } from '@/features/messages/document'
 import { useInbox } from '@/features/messages/useInbox'
 import { useDownloadReport } from '@/features/reports/useDownloadReport'
 import { changePct, latestUnseenReport, markReportSeen, naira } from '@/lib/api/reports'
@@ -60,6 +60,7 @@ export default function DashboardPopups() {
           <DialogTitle className="text-xl">{popupMessage.subject}</DialogTitle>
           <DialogDescription className="sr-only">Message from OgaOS</DialogDescription>
           <DocumentView document={popupMessage.document} />
+          <MessageButton label={popupMessage.button_label} url={popupMessage.button_url} />
           <div className="mt-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button
               onClick={() => {

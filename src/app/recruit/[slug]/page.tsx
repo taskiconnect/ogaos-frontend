@@ -22,13 +22,13 @@ export const metadata: Metadata = {
   description:
     'Browse public job opportunities from businesses, explore open roles, and apply online.',
   alternates: {
-    canonical: '/careers',
+    canonical: '/recruit',
   },
   openGraph: {
     title: 'Careers | Public Job Opportunities',
     description:
       'Browse public job opportunities from businesses, explore open roles, and apply online.',
-    url: '/careers',
+    url: '/recruit',
     type: 'website',
   },
   twitter: {
@@ -58,7 +58,7 @@ export default async function CareersPage({ searchParams }: { searchParams: Sear
     '@type': 'CollectionPage',
     name: 'Careers',
     description: 'Public listing of job opportunities across businesses.',
-    url: '/careers',
+    url: '/recruit',
   }
 
   return (
@@ -111,7 +111,7 @@ export default async function CareersPage({ searchParams }: { searchParams: Sear
             <div className="mt-10 flex justify-center">
               <Button asChild variant="outline" className="rounded-xl">
                 <a
-                  href={`/careers?${new URLSearchParams({
+                  href={`/recruit?${new URLSearchParams({
                     ...(params.q ? { q: params.q } : {}),
                     ...(params.type ? { type: params.type } : {}),
                     ...(params.location ? { location: params.location } : {}),

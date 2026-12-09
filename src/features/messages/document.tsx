@@ -71,6 +71,27 @@ export function DocumentView({ document }: { document: MessageDocument }) {
     </div>
   );
 }
+/** The call-to-action button on a message, when it has one. */
+export function MessageButton({ label, url }: { label?: string; url?: string }) {
+  if (!label || !url || !safeLink(url)) return null;
+  let internal = "";
+  try {
+    const u = new URL(url);
+    if (typeof window !== "undefined" && u.origin === window.location.origin) internal = u.pathname + u.search;
+  } catch {
+    return null;
+  }
+  return (
+    <a
+      href={internal || url}
+      target={internal ? undefined : "_blank"}
+      rel={internal ? undefined : "noopener noreferrer"}
+      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white hover:bg-blue-700"
+    >
+      {label}
+    </a>
+  );
+}
 export function formatMessageDate(value: string) {
   const date = new Date(
     value.replace(" ", "T").replace(/([+-]\d{2})$/, "$1:00"),

@@ -17,6 +17,7 @@ export const SECTION_FEATURE: Record<string, { feature: string; label: string }>
   recruitment: { feature: 'recruitment', label: 'Recruitment' },
   attendance: { feature: 'attendance', label: 'Staff attendance' },
   fees: { feature: 'recurring_fees', label: 'Monthly customer fees' },
+  events: { feature: 'event_tickets', label: 'Event tickets' },
 }
 
 export function PlanAccess({ children }: { children: React.ReactNode }) {

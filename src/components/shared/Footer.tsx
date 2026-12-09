@@ -1,5 +1,5 @@
 import { publicNavigation } from '@/lib/public-navigation'
-import { Instagram, Linkedin, Twitter, Youtube } from 'lucide-react'
+import { Facebook, Instagram, Youtube } from 'lucide-react'
 import Link from 'next/link'
 
 const footerColumns = [
@@ -17,7 +17,7 @@ const footerColumns = [
   },
   {
     title: 'Explore',
-    items: publicNavigation,
+    items: [...publicNavigation, { label: 'Help centre', href: '/support' }],
   },
   {
     title: 'Legal',
@@ -28,11 +28,29 @@ const footerColumns = [
   },
 ]
 
+function XIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z" />
+    </svg>
+  )
+}
+
+function TikTokIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48Z" />
+    </svg>
+  )
+}
+
+// Our handle is @ogaoshq on every platform.
 const socialLinks = [
-  { icon: Twitter, href: 'https://twitter.com/ogaosng', label: 'X (Twitter)' },
-  { icon: Youtube, href: 'https://youtube.com/@ogaosng', label: 'YouTube' },
-  { icon: Linkedin, href: 'https://linkedin.com/company/ogaosng', label: 'LinkedIn' },
-  { icon: Instagram, href: 'https://instagram.com/ogaosng', label: 'Instagram' },
+  { icon: Facebook, href: 'https://www.facebook.com/ogaoshq', label: 'Facebook' },
+  { icon: Instagram, href: 'https://www.instagram.com/ogaoshq/', label: 'Instagram' },
+  { icon: TikTokIcon, href: 'https://www.tiktok.com/@ogaoshq', label: 'TikTok' },
+  { icon: XIcon, href: 'https://x.com/ogaoshq', label: 'X' },
+  { icon: Youtube, href: 'https://www.youtube.com/@ogaoshq', label: 'YouTube' },
 ]
 
 export function Footer() {
@@ -72,7 +90,7 @@ export function Footer() {
             </p>
 
             {/* Social icons with bottom-up primary blue hover */}
-            <div className="flex gap-5">
+            <div className="flex flex-wrap gap-3">
               {socialLinks.map(({ icon: Icon, href, label }) => (
                 <a
                   key={label}
