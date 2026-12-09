@@ -5,6 +5,8 @@ import { useAuthStore } from '@/stores/authStore'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
+import { useEffect } from 'react'
+import { readNext } from '@/lib/safe-next'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -60,6 +62,14 @@ function getRedirectPath(role: string, isPlatform: boolean): string {
 export default function LoginForm() {
   const router = useRouter()
   const { setUser, setAccessToken } = useAuthStore()
+  const signedIn = useAuthStore((s) => s.isAuthenticated)
+
+  // Already signed in and sent here with somewhere to go (for example a
+  // package picked on the pricing page): go straight there.
+  useEffect(() => {
+    const next = readNext()
+    if (signedIn && next) router.replace(next)
+  }, [signedIn, router])
 
   const form = useForm<LoginFormInput>({
     resolver: zodResolver(loginSchema),
@@ -84,12 +94,12 @@ export default function LoginForm() {
 
         toast.success('Welcome back!')
 
-        const path = getRedirectPath(me.role, me.is_platform)
-        router.push(path)
+        const next = me.is_platform ? null : readNext()
+        router.push(next ?? getRedirectPath(me.role, me.is_platform))
       } catch {
         // Login succeeded but /me failed — still redirect to a safe default
         toast.success('Welcome back!')
-        router.push('/dashboard')
+        router.push(readNext() ?? '/dashboard')
       }
     },
     onError: (err: any) => {

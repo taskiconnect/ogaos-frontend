@@ -6,6 +6,7 @@ import { usePublicPlans } from '@/lib/hooks/useEntitlements'
 import { formatNaira } from '@/lib/utils/Utils'
 import { ArrowUpRight, Check, Clock } from 'lucide-react'
 import Link from 'next/link'
+import { loginForPlan } from '@/lib/safe-next'
 
 /** Used only while the live package list loads, or if it cannot be reached. */
 const FALLBACK: PublicPlan[] = (['growth', 'pro', 'custom'] as const).map((code) => ({
@@ -82,7 +83,7 @@ export function PricingSection() {
                 ))}
               </ul>
               <Link
-                href={plan.is_custom ? '/contact' : `/auth/register?plan=${plan.code}`}
+                href={plan.is_custom ? '/contact' : loginForPlan(plan.code)}
                 className="flex items-center justify-between rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white"
               >
                 {plan.is_custom ? 'Talk to our team' : `Choose ${plan.name}`}

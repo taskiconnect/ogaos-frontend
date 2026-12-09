@@ -15,7 +15,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const router = useRouter()
   useMe()
   useEffect(() => {
-    if (!authenticated) router.replace('/auth/login')
+    if (!authenticated) {
+      // Come back to the same page after signing in.
+      const here = window.location.pathname + window.location.search
+      router.replace(here.startsWith('/dashboard') && here !== '/dashboard' ? `/auth/login?next=${encodeURIComponent(here)}` : '/auth/login')
+    }
   }, [authenticated, router])
   if (!authenticated)
     return (
