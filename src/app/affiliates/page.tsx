@@ -14,7 +14,7 @@ export default function AffiliatesPage() {
     <PublicPage
       eyebrow="Affiliate programme"
       title="Earn by sharing OgaOS"
-      description="Introduce business owners to OgaOS and earn a share of every payment they make. Apply below; our team reviews every application."
+      description="Introduce business owners to OgaOS and earn 50% of the first payment each one makes. Apply below; our team reviews every application."
     >
       <div className="-mt-4 mb-12 flex flex-wrap gap-3">
         <a href="#apply" className="inline-flex min-h-11 items-center rounded-xl bg-[#1C35EA] px-5 font-semibold text-white hover:bg-[#162BC4]">

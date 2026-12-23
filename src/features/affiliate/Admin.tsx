@@ -204,7 +204,7 @@ export function AdminAffiliateDetailPage({ id }: { id: string }) {
     queryFn: async () => (await api.get<{ data: Detail }>(`/api/admin/affiliates/${id}`)).data.data,
   })
   const [note, setNote] = useState('')
-  const [terms, setTerms] = useState<{ rate: string; months: string; code: string } | null>(null)
+  const [terms, setTerms] = useState<{ rate: string; code: string } | null>(null)
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ['admin-affiliate', id] })
     qc.invalidateQueries({ queryKey: ['admin-affiliates'] })
@@ -229,8 +229,7 @@ export function AdminAffiliateDetailPage({ id }: { id: string }) {
     mutationFn: async () => {
       if (!terms) return
       const rate = terms.rate.trim() === '' ? null : Math.round(Number(terms.rate) * 100)
-      const months = terms.months.trim() === '' ? null : Number(terms.months)
-      await api.patch(`/api/admin/affiliates/${id}`, { commission_rate_bps: rate, commission_months: months, code: terms.code })
+      await api.patch(`/api/admin/affiliates/${id}`, { commission_rate_bps: rate, code: terms.code })
     },
     onSuccess: () => {
       toast.success('Terms saved.')
@@ -319,17 +318,16 @@ export function AdminAffiliateDetailPage({ id }: { id: string }) {
             <div className="mt-4 border-t border-white/10 pt-4">
               {terms ? (
                 <form
-                  className="grid gap-3 sm:grid-cols-3"
+                  className="grid gap-3 sm:grid-cols-2"
                   onSubmit={(e) => {
                     e.preventDefault()
                     saveTerms.mutate()
                   }}
                 >
                   <label className="text-xs text-gray-400">Commission %<input className={`${input} mt-1`} inputMode="decimal" placeholder="Default" value={terms.rate} onChange={(e) => setTerms({ ...terms, rate: e.target.value })} /></label>
-                  <label className="text-xs text-gray-400">Months<input className={`${input} mt-1`} inputMode="numeric" placeholder="Default" value={terms.months} onChange={(e) => setTerms({ ...terms, months: e.target.value })} /></label>
                   <label className="text-xs text-gray-400">Code<input className={`${input} mt-1 font-mono uppercase`} value={terms.code} onChange={(e) => setTerms({ ...terms, code: e.target.value.toUpperCase() })} /></label>
-                  <p className="text-xs text-gray-500 sm:col-span-3">Leave % or months empty to use the programme default. Months only matter when the programme pays on every payment, not the first payment only. Changing the code stops the old code and links from working.</p>
-                  <div className="flex gap-2 sm:col-span-3">
+                  <p className="text-xs text-gray-500 sm:col-span-2">Leave % empty to use the programme default. This affiliate earns that % of each referred business's first payment, once. Changing the code stops the old code and links from working.</p>
+                  <div className="flex gap-2 sm:col-span-2">
                     <button className={primary} disabled={saveTerms.isPending}>Save terms</button>
                     <button type="button" className={ghost} onClick={() => setTerms(null)}>Cancel</button>
                   </div>
@@ -337,13 +335,13 @@ export function AdminAffiliateDetailPage({ id }: { id: string }) {
               ) : (
                 <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
                   <p className="text-gray-300">
-                    {d.commission_rate_bps == null && d.commission_months == null
+                    {d.commission_rate_bps == null
                       ? 'Uses the programme terms'
-                      : `Own terms: ${d.commission_rate_bps != null ? percent(d.commission_rate_bps) : 'programme %'} for ${d.commission_months != null ? `${d.commission_months} months` : 'the programme period'}`}
+                      : `Own terms: ${percent(d.commission_rate_bps)} of each business's first payment`}
                   </p>
                   <button
                     className={ghost}
-                    onClick={() => setTerms({ rate: d.commission_rate_bps != null ? String(d.commission_rate_bps / 100) : '', months: d.commission_months != null ? String(d.commission_months) : '', code: d.code ?? '' })}
+                    onClick={() => setTerms({ rate: d.commission_rate_bps != null ? String(d.commission_rate_bps / 100) : '', code: d.code ?? '' })}
                   >
                     Edit terms
                   </button>
@@ -635,8 +633,6 @@ function SettingsForm({ s, canEdit }: { s: Settings; canEdit: boolean }) {
   const qc = useQueryClient()
   const [f, setF] = useState({
     rate: String(s.commission_rate_bps / 100),
-    firstOnly: s.first_payment_only,
-    months: String(s.commission_months),
     hold: String(s.hold_days),
     min: String(s.min_payout / 100),
   })
@@ -644,8 +640,8 @@ function SettingsForm({ s, canEdit }: { s: Settings; canEdit: boolean }) {
     mutationFn: async () =>
       api.put('/api/admin/affiliates/settings', {
         commission_rate_bps: Math.round(Number(f.rate) * 100),
-        first_payment_only: f.firstOnly,
-        commission_months: Number(f.months),
+        first_payment_only: true,
+        commission_months: s.commission_months || 12,
         hold_days: Number(f.hold),
         min_payout: Math.round(Number(f.min) * 100),
       }),
@@ -666,27 +662,12 @@ function SettingsForm({ s, canEdit }: { s: Settings; canEdit: boolean }) {
           save.mutate()
         }}
       >
-        <fieldset className="space-y-2 sm:col-span-2 lg:col-span-4" disabled={!canEdit}>
-          <legend className="text-xs text-gray-400">Affiliates earn on</legend>
-          <div className="flex flex-wrap gap-2">
-            {([
-              [true, 'The first payment only', 'One commission per business, on its first payment (a month or a year).'],
-              [false, 'Every payment for some months', 'A commission on each payment the business makes for the months you set.'],
-            ] as const).map(([v, title, line]) => (
-              <label key={String(v)} className={`flex max-w-sm flex-1 cursor-pointer gap-2 rounded-xl border p-3 text-sm ${f.firstOnly === v ? 'border-primary bg-primary/10' : 'border-white/10'}`}>
-                <input type="radio" name="earn-on" className="mt-1" checked={f.firstOnly === v} onChange={() => setF({ ...f, firstOnly: v })} />
-                <span>
-                  <span className="block font-semibold text-white">{title}</span>
-                  <span className="block text-xs text-gray-400">{line}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <p className="rounded-xl border border-primary/30 bg-primary/10 p-3 text-sm text-gray-200 sm:col-span-2 lg:col-span-4">
+          Affiliates earn on the <strong className="text-white">first payment only</strong>: one commission per business, on its very first plan payment, whatever length it covers (1 month, 2 months, 3 months or more). Renewals earn nothing.
+        </p>
         {(
           [
             ['rate', 'Commission (%)'],
-            ...(f.firstOnly ? [] : ([['months', 'For how many months']] as const)),
             ['hold', 'Holding period (days)'],
             ['min', 'Minimum payout (₦)'],
           ] as const

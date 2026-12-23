@@ -28,6 +28,7 @@ export function AffiliateLanding() {
   const paid = (plans ?? []).filter((x) => x.purchasable && x.monthly_price > 0)
   const [planCode, setPlanCode] = useState('pro')
   const [count, setCount] = useState(10)
+  const [months, setMonths] = useState(1)
   const plan = paid.find((x) => x.code === planCode) ?? paid[0]
   const monthly = plan ? Math.floor((plan.monthly_price * p.commission_rate_bps) / 10000) : 0
 
@@ -38,9 +39,7 @@ export function AffiliateLanding() {
     {
       icon: Wallet,
       title: 'Get paid',
-      text: p.first_payment_only
-        ? `Earn ${percent(p.commission_rate_bps)} of their first payment, monthly or yearly, paid to your bank.`
-        : `Earn ${percent(p.commission_rate_bps)} of every payment they make for ${p.commission_months} months, paid to your bank every month.`,
+      text: `Earn ${percent(p.commission_rate_bps)} of the first payment each business makes, for however many months it covers, paid to your bank.`,
     },
   ]
 
@@ -93,24 +92,25 @@ export function AffiliateLanding() {
                 ))}
               </select>
             </label>
+            <label className="block sm:col-span-2">
+              <span className={labelCls}>Their first payment covers</span>
+              <select className={field} value={months} onChange={(e) => setMonths(Number(e.target.value))}>
+                {[1, 2, 3, 6, 12].map((m) => (
+                  <option key={m} value={m} className="bg-black">
+                    {m === 1 ? '1 month' : `${m} months`}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
-          <dl className="grid grid-cols-2 gap-4 rounded-2xl bg-white/[0.04] p-5 text-center sm:min-w-[22rem]">
-            <div>
-              <dt className="text-xs font-semibold uppercase tracking-wider text-gray-400">{p.first_payment_only ? 'If they pay monthly' : 'Each month'}</dt>
-              <dd className="mt-1 text-2xl font-bold text-white">{naira(monthly * count)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-semibold uppercase tracking-wider text-gray-400">
-                {p.first_payment_only ? 'If they pay for a year' : `Over ${p.commission_months} months`}
-              </dt>
-              <dd className="mt-1 text-2xl font-bold text-[#9BAAFF]">{naira(monthly * count * (p.first_payment_only ? 12 : p.commission_months))}</dd>
-            </div>
+          <dl className="rounded-2xl bg-white/[0.04] p-5 text-center sm:min-w-[18rem]">
+            <dt className="text-xs font-semibold uppercase tracking-wider text-gray-400">You earn</dt>
+            <dd className="mt-1 text-3xl font-bold text-[#9BAAFF]">{naira(monthly * months * count)}</dd>
+            <dd className="mt-1 text-xs text-gray-400">once, from {count} first payments</dd>
           </dl>
         </div>
         <p className="mt-4 text-xs text-gray-500">
-          {p.first_payment_only
-            ? 'An example only. You earn once per business, on its first payment, so a business that starts with a year earns you 12 times more. Your actual earnings depend on what each business pays.'
-            : 'An example only, if every business keeps paying monthly. Your actual earnings depend on what each business pays.'}
+          An example only. You earn once per business, on its first payment. Renewals and later payments do not earn commission. Your actual earnings depend on what each business pays.
         </p>
       </section>
 
@@ -119,9 +119,7 @@ export function AffiliateLanding() {
         <ul className="list-disc space-y-2 pl-5 leading-7 text-gray-300">
           <li>A business counts as your referral when it signs up within {60} days of opening your link, or types your code when signing up.</li>
           <li>
-            {p.first_payment_only
-              ? `You earn ${percent(p.commission_rate_bps)} of the first Growth, Pro or Premium payment the business makes, once per business. If that first payment covers a whole year, you earn on the whole year. Renewals and later payments do not earn commission.`
-              : `You earn ${percent(p.commission_rate_bps)} of each Growth, Pro or Premium payment the business makes in its first ${p.commission_months} months.`}{' '}
+            {`You earn ${percent(p.commission_rate_bps)} of the first Growth, Pro or Premium payment the business makes, once per business. Whatever that first payment covers, you earn ${percent(p.commission_rate_bps)} of it: 1 month, 2 months, 3 months or more. Renewals and later payments do not earn commission.`}{' '}
             Free plans and event ticket sales do not earn commission.
           </li>
           <li>Each commission is held for {p.hold_days} days, to allow for refunds and failed payments, then becomes ready to pay.</li>

@@ -239,14 +239,12 @@ export function storedReferral(): string | null {
 export type Programme = {
   commission_rate_bps: number
   first_payment_only: boolean // earn on the business's first payment only
-  commission_months: number // when not first-payment-only
+  commission_months: number // no longer used: affiliates earn on the first payment only
   hold_days: number
   min_payout: number
 }
 export const DEFAULT_PROGRAMME: Programme = { commission_rate_bps: 5000, first_payment_only: true, commission_months: 12, hold_days: 30, min_payout: 500000 }
-/** One sentence on what an affiliate earns, e.g. "50% of the first payment each business makes". */
-export const earnsLine = (p: Pick<Programme, 'commission_rate_bps' | 'first_payment_only' | 'commission_months'>) =>
-  p.first_payment_only
-    ? `${percent(p.commission_rate_bps)} of the first payment each business you refer makes, whether they pay for one month or a whole year`
-    : `${percent(p.commission_rate_bps)} of every payment each business you refer makes in its first ${p.commission_months} months`
+/** One sentence on what an affiliate earns. The rule is fixed: the first payment only, whatever length it covers. */
+export const earnsLine = (p: Pick<Programme, 'commission_rate_bps'>) =>
+  `${percent(p.commission_rate_bps)} of the first payment each business you refer makes, whatever length it covers: 1 month, 2 months, 3 months or more`
 export const programme = () => call<Programme>('programme')
