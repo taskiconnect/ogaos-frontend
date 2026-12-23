@@ -79,7 +79,7 @@ type Detail = Omit<Row, 'signups' | 'paying' | 'earned' | 'available' | 'flags'>
   payouts: Payout[] | null
 }
 
-type Settings = { commission_rate_bps: number; commission_months: number; hold_days: number; min_payout: number }
+type Settings = { commission_rate_bps: number; first_payment_only: boolean; commission_months: number; hold_days: number; min_payout: number }
 
 const errMsg = (e: unknown) => asApiError(e).message || 'Request failed.'
 
@@ -328,7 +328,7 @@ export function AdminAffiliateDetailPage({ id }: { id: string }) {
                   <label className="text-xs text-gray-400">Commission %<input className={`${input} mt-1`} inputMode="decimal" placeholder="Default" value={terms.rate} onChange={(e) => setTerms({ ...terms, rate: e.target.value })} /></label>
                   <label className="text-xs text-gray-400">Months<input className={`${input} mt-1`} inputMode="numeric" placeholder="Default" value={terms.months} onChange={(e) => setTerms({ ...terms, months: e.target.value })} /></label>
                   <label className="text-xs text-gray-400">Code<input className={`${input} mt-1 font-mono uppercase`} value={terms.code} onChange={(e) => setTerms({ ...terms, code: e.target.value.toUpperCase() })} /></label>
-                  <p className="text-xs text-gray-500 sm:col-span-3">Leave % or months empty to use the programme default. Changing the code stops the old code and links from working.</p>
+                  <p className="text-xs text-gray-500 sm:col-span-3">Leave % or months empty to use the programme default. Months only matter when the programme pays on every payment, not the first payment only. Changing the code stops the old code and links from working.</p>
                   <div className="flex gap-2 sm:col-span-3">
                     <button className={primary} disabled={saveTerms.isPending}>Save terms</button>
                     <button type="button" className={ghost} onClick={() => setTerms(null)}>Cancel</button>
@@ -635,6 +635,7 @@ function SettingsForm({ s, canEdit }: { s: Settings; canEdit: boolean }) {
   const qc = useQueryClient()
   const [f, setF] = useState({
     rate: String(s.commission_rate_bps / 100),
+    firstOnly: s.first_payment_only,
     months: String(s.commission_months),
     hold: String(s.hold_days),
     min: String(s.min_payout / 100),
@@ -643,6 +644,7 @@ function SettingsForm({ s, canEdit }: { s: Settings; canEdit: boolean }) {
     mutationFn: async () =>
       api.put('/api/admin/affiliates/settings', {
         commission_rate_bps: Math.round(Number(f.rate) * 100),
+        first_payment_only: f.firstOnly,
         commission_months: Number(f.months),
         hold_days: Number(f.hold),
         min_payout: Math.round(Number(f.min) * 100),
@@ -664,7 +666,31 @@ function SettingsForm({ s, canEdit }: { s: Settings; canEdit: boolean }) {
           save.mutate()
         }}
       >
-        {([['rate', 'Commission (%)'], ['months', 'For how many months'], ['hold', 'Holding period (days)'], ['min', 'Minimum payout (₦)']] as const).map(([k, label]) => (
+        <fieldset className="space-y-2 sm:col-span-2 lg:col-span-4" disabled={!canEdit}>
+          <legend className="text-xs text-gray-400">Affiliates earn on</legend>
+          <div className="flex flex-wrap gap-2">
+            {([
+              [true, 'The first payment only', 'One commission per business, on its first payment (a month or a year).'],
+              [false, 'Every payment for some months', 'A commission on each payment the business makes for the months you set.'],
+            ] as const).map(([v, title, line]) => (
+              <label key={String(v)} className={`flex max-w-sm flex-1 cursor-pointer gap-2 rounded-xl border p-3 text-sm ${f.firstOnly === v ? 'border-primary bg-primary/10' : 'border-white/10'}`}>
+                <input type="radio" name="earn-on" className="mt-1" checked={f.firstOnly === v} onChange={() => setF({ ...f, firstOnly: v })} />
+                <span>
+                  <span className="block font-semibold text-white">{title}</span>
+                  <span className="block text-xs text-gray-400">{line}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        {(
+          [
+            ['rate', 'Commission (%)'],
+            ...(f.firstOnly ? [] : ([['months', 'For how many months']] as const)),
+            ['hold', 'Holding period (days)'],
+            ['min', 'Minimum payout (₦)'],
+          ] as const
+        ).map(([k, label]) => (
           <label key={k} className="text-xs text-gray-400">
             {label}
             <input className={`${input} mt-1`} inputMode="decimal" disabled={!canEdit} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />

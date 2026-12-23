@@ -23,6 +23,7 @@ import {
   stats,
   updateProfile,
   type CommissionStatus,
+  earnsLine,
   type Me,
 } from '@/lib/api/affiliate'
 import { field, FormError, labelCls, PasswordInput, passwordProblem } from './AuthPages'
@@ -161,7 +162,7 @@ export function OverviewPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Welcome, {m.first_name}</h1>
         <p className="mt-1 text-sm text-gray-400">
-          You earn {percent(m.commission_rate_bps)} of each payment for {m.commission_months} months from every business you refer.
+          You earn {earnsLine(m)}.
         </p>
       </div>
 

@@ -12,6 +12,7 @@ import {
   percent,
   programme,
   STATES,
+  earnsLine,
   type ApplyInput,
 } from '@/lib/api/affiliate'
 import { usePublicPlans } from '@/lib/hooks/useEntitlements'
@@ -34,7 +35,13 @@ export function AffiliateLanding() {
     { icon: CheckCircle2, title: 'Apply', text: 'Fill in the short form below. Our team reviews every application, usually within 3 working days.' },
     { icon: Link2, title: 'Get your link', text: 'Once approved, you set your password and get your own code and link to share.' },
     { icon: Share2, title: 'Share OgaOS', text: 'Tell business owners about OgaOS on WhatsApp, social media, in markets or in your community.' },
-    { icon: Wallet, title: 'Get paid', text: `Earn ${percent(p.commission_rate_bps)} of every payment they make for ${p.commission_months} months, paid to your bank every month.` },
+    {
+      icon: Wallet,
+      title: 'Get paid',
+      text: p.first_payment_only
+        ? `Earn ${percent(p.commission_rate_bps)} of their first payment, monthly or yearly, paid to your bank.`
+        : `Earn ${percent(p.commission_rate_bps)} of every payment they make for ${p.commission_months} months, paid to your bank every month.`,
+    },
   ]
 
   return (
@@ -60,7 +67,7 @@ export function AffiliateLanding() {
       <section aria-labelledby="earn-title" className="rounded-3xl border border-white/10 bg-gradient-to-br from-[#0E1A3A] to-black p-6 sm:p-8">
         <h2 id="earn-title" className="text-2xl font-semibold">What you could earn</h2>
         <p className="mt-2 text-gray-300">
-          You earn {percent(p.commission_rate_bps)} of each payment a business you refer makes, for their first {p.commission_months} months.
+          You earn {earnsLine(p)}.
         </p>
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -89,23 +96,34 @@ export function AffiliateLanding() {
           </div>
           <dl className="grid grid-cols-2 gap-4 rounded-2xl bg-white/[0.04] p-5 text-center sm:min-w-[22rem]">
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-wider text-gray-400">Each month</dt>
+              <dt className="text-xs font-semibold uppercase tracking-wider text-gray-400">{p.first_payment_only ? 'If they pay monthly' : 'Each month'}</dt>
               <dd className="mt-1 text-2xl font-bold text-white">{naira(monthly * count)}</dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-wider text-gray-400">Over {p.commission_months} months</dt>
-              <dd className="mt-1 text-2xl font-bold text-[#9BAAFF]">{naira(monthly * count * p.commission_months)}</dd>
+              <dt className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+                {p.first_payment_only ? 'If they pay for a year' : `Over ${p.commission_months} months`}
+              </dt>
+              <dd className="mt-1 text-2xl font-bold text-[#9BAAFF]">{naira(monthly * count * (p.first_payment_only ? 12 : p.commission_months))}</dd>
             </div>
           </dl>
         </div>
-        <p className="mt-4 text-xs text-gray-500">An example only, if every business keeps paying monthly. Your actual earnings depend on what each business pays.</p>
+        <p className="mt-4 text-xs text-gray-500">
+          {p.first_payment_only
+            ? 'An example only. You earn once per business, on its first payment, so a business that starts with a year earns you 12 times more. Your actual earnings depend on what each business pays.'
+            : 'An example only, if every business keeps paying monthly. Your actual earnings depend on what each business pays.'}
+        </p>
       </section>
 
       <section aria-labelledby="terms-title">
         <h2 id="terms-title" className="mb-4 text-2xl font-semibold">Programme terms</h2>
         <ul className="list-disc space-y-2 pl-5 leading-7 text-gray-300">
           <li>A business counts as your referral when it signs up within {60} days of opening your link, or types your code when signing up.</li>
-          <li>You earn {percent(p.commission_rate_bps)} of each Growth, Pro or Premium payment the business makes in its first {p.commission_months} months. Free plans and event ticket sales do not earn commission.</li>
+          <li>
+            {p.first_payment_only
+              ? `You earn ${percent(p.commission_rate_bps)} of the first Growth, Pro or Premium payment the business makes, once per business. If that first payment covers a whole year, you earn on the whole year. Renewals and later payments do not earn commission.`
+              : `You earn ${percent(p.commission_rate_bps)} of each Growth, Pro or Premium payment the business makes in its first ${p.commission_months} months.`}{' '}
+            Free plans and event ticket sales do not earn commission.
+          </li>
           <li>Each commission is held for {p.hold_days} days, to allow for refunds and failed payments, then becomes ready to pay.</li>
           <li>We pay once a month to your Nigerian bank account when your balance is at least {naira(p.min_payout)}. Anything below that rolls over to the next month.</li>
           <li>You cannot earn from your own business, or from businesses that share your email, phone or bank account. Fake sign-ups, spam and misleading claims lead to removal from the programme and loss of unpaid commission.</li>
