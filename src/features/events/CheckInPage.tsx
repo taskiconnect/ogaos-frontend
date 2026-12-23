@@ -117,6 +117,20 @@ export function CheckInPage({ id }: { id: string }) {
                 {result.of && result.of > 1 ? ` · ${result.seq} of ${result.of}` : ''}
               </p>
             )}
+            {result.holder_name && ((result.includes ?? []).length > 0 || (result.extras ?? []).length > 0) && (
+              <div className="mx-auto mt-3 max-w-sm rounded-2xl bg-white/15 p-3 text-left text-sm">
+                {(result.includes ?? []).length > 0 && (
+                  <p>
+                    <span className="opacity-80">Ticket includes:</span> <strong>{result.includes!.join(', ')}</strong>
+                  </p>
+                )}
+                {(result.extras ?? []).length > 0 && (
+                  <p className="mt-1">
+                    <span className="opacity-80">Order:</span> <strong>{result.extras!.join(', ')}</strong>
+                  </p>
+                )}
+              </div>
+            )}
             <p className="mt-1 font-mono text-sm opacity-80">{result.code}</p>
           </section>
         )}

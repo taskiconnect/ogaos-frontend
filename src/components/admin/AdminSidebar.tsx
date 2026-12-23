@@ -5,6 +5,7 @@ import { cn, getInitials } from '@/lib/utils'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   Building2,
+  Handshake,
   ChevronLeft,
   ChevronRight,
   LayoutDashboard,
@@ -33,6 +34,7 @@ const NAV_GROUPS = [
       { label: 'Businesses', href: '/admin/dashboard/businesses', icon: Building2 },
       { label: 'Packages', href: '/admin/dashboard/packages', icon: Package },
       { label: 'Coupons', href: '/admin/dashboard/coupons', icon: TicketPercent },
+      { label: 'Affiliates', href: '/admin/dashboard/affiliates', icon: Handshake },
     ],
   },
 ]

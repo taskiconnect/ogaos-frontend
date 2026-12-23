@@ -17,7 +17,7 @@ const footerColumns = [
   },
   {
     title: 'Explore',
-    items: [...publicNavigation, { label: 'Help centre', href: '/support' }],
+    items: [...publicNavigation, { label: 'Help centre', href: '/support' }, { label: 'Become an affiliate', href: '/affiliates' }],
   },
   {
     title: 'Legal',

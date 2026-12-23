@@ -23,6 +23,8 @@ export interface TicketCardProps {
   code: string
   reference?: string
   status?: 'valid' | 'used' | 'cancelled'
+  /** groups this ticket comes with, e.g. Food, Drinks */
+  includes?: string[] | null
   /** colour behind the ticket, used for the tear-line notches */
   backdrop?: string
 }
@@ -69,7 +71,7 @@ export const TicketCard = forwardRef<HTMLDivElement, TicketCardProps>(function T
 
       <div className="space-y-4 px-5 pb-5 pt-5">
         <div className="space-y-2">
-          <span className="inline-block rounded-full bg-[#FFF7ED] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[#C2410C]">
+          <span className="inline-block rounded-full bg-[#EFF6FF] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[#1D4ED8]">
             {p.typeName} · Admits 1
           </span>
           <h2 className="text-[26px] font-bold leading-[1.05] tracking-tight">{p.eventTitle}</h2>
@@ -82,6 +84,11 @@ export const TicketCard = forwardRef<HTMLDivElement, TicketCardProps>(function T
           </div>
           <Field label="Ticket holder" value={p.holderName} />
           <Field label="Ticket" value={`${p.seq} of ${p.of}${p.price != null ? ` · ${naira(p.price)}` : ''}`} />
+          {p.includes && p.includes.length > 0 && (
+            <div className="col-span-2">
+              <Field label="Includes" value={p.includes.join(' · ')} />
+            </div>
+          )}
         </div>
       </div>
 

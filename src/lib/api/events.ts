@@ -64,6 +64,51 @@ export interface EventTicketType {
   is_active: boolean
 }
 
+/** Food, drinks and more at an event (optional). */
+export type MenuMode = 'none' | 'included' | 'separate' | 'mixed'
+export type ItemKind = 'included' | 'choice' | 'paid'
+
+export interface PublicItem {
+  id: string
+  category: string
+  name: string
+  details: string | null
+  kind: ItemKind
+  price: number // kobo, paid extras
+  available: number | null // paid extras with a limit
+  max_per_order: number
+  ticket_type_ids: string[] // included/choice: empty = every ticket
+}
+
+export interface OwnerItem extends PublicItem {
+  quantity: number | null
+  is_active: boolean
+  ordered: number
+  held: number
+  revenue: number
+}
+
+export interface ItemInput {
+  id?: string
+  category: string
+  name: string
+  details?: string
+  kind: ItemKind
+  price?: number
+  quantity?: number | null
+  max_per_order?: number
+  ticket_type_ids?: string[]
+  is_active?: boolean
+}
+
+export interface OrderExtra {
+  category: string
+  name: string
+  kind: 'choice' | 'paid'
+  unit_price: number
+  quantity: number
+}
+
 export interface OgaEvent {
   id: string
   slug: string
@@ -82,6 +127,8 @@ export interface OgaEvent {
   orders: number
   created_at: string
   ticket_types?: EventTicketType[]
+  menu_mode: MenuMode
+  items?: OwnerItem[]
 }
 
 export interface EventOrder {
@@ -98,6 +145,7 @@ export interface EventOrder {
   business_gets: number
   paid_at: string | null
   channel: string | null
+  extras: string | null
 }
 
 export interface CheckInResult {
@@ -109,6 +157,8 @@ export interface CheckInResult {
   seq?: number
   of?: number
   checked_in_at?: string
+  includes?: string[]
+  extras?: string[]
 }
 
 export interface TicketTypeInput {
@@ -133,6 +183,8 @@ export interface EventInput {
   fee_mode?: FeeMode
   status?: OgaEvent['status']
   ticket_types?: TicketTypeInput[]
+  menu_mode?: MenuMode
+  items?: ItemInput[] // create only; ticket types referred to as "type:0", "type:1"…
 }
 
 type Envelope<T> = { data: T; message?: string }
@@ -146,6 +198,8 @@ export const addTicketType = async (id: string, body: TicketTypeInput) =>
 export const updateTicketType = async (id: string, tid: string, body: TicketTypeInput) =>
   (await api.patch<Envelope<OgaEvent>>(`/events/${id}/ticket-types/${tid}`, body)).data
 export const listEventOrders = async (id: string) => (await api.get<Envelope<EventOrder[]>>(`/events/${id}/orders`)).data.data ?? []
+export const saveEventItems = async (id: string, body: { menu_mode: MenuMode; items: ItemInput[] }) =>
+  (await api.put<Envelope<OgaEvent>>(`/events/${id}/items`, body)).data
 export const checkInTicket = async (id: string, code: string) =>
   (await api.post<Envelope<CheckInResult>>(`/events/${id}/check-in`, { code })).data.data
 
@@ -177,6 +231,8 @@ export interface PublicEvent {
   fee_mode: FeeMode
   fees: FeeRules
   ticket_types: PublicTicketType[] | null
+  menu_mode: MenuMode
+  items: PublicItem[] | null
 }
 
 export interface OrderResult {
@@ -195,6 +251,7 @@ export interface IssuedTicket {
   seq: number
   status: 'valid' | 'used' | 'cancelled'
   checked_in_at: string | null
+  includes?: string[] | null
 }
 
 export interface BuyerTickets {
@@ -208,13 +265,20 @@ export interface BuyerTickets {
   event: PublicEvent
   tickets: IssuedTicket[]
   count: number
+  extras?: OrderExtra[] | null
 }
 
 export const getPublicEvent = async (slug: string) =>
   (await api.get<Envelope<PublicEvent>>(`/public/events/${encodeURIComponent(slug)}`)).data.data
 export const createTicketOrder = async (
   slug: string,
-  body: { buyer_name: string; buyer_email: string; buyer_phone: string; items: { ticket_type_id: string; quantity: number }[] },
+  body: {
+    buyer_name: string
+    buyer_email: string
+    buyer_phone: string
+    items: { ticket_type_id: string; quantity: number }[]
+    extras?: { item_id: string; quantity: number }[]
+  },
 ) => (await api.post<Envelope<OrderResult>>(`/public/events/${encodeURIComponent(slug)}/orders`, body)).data.data
 export const confirmTicketOrder = async (reference: string) =>
   (await api.post<Envelope<{ status: string; access_token?: string }>>(`/public/ticket-orders/${encodeURIComponent(reference)}/confirm`, {})).data
@@ -235,3 +299,17 @@ export const toLocalInput = (iso: string | null) => {
   return d.toISOString().slice(0, 16)
 }
 export const fromLocalInput = (v: string) => (v ? `${v}:00+01:00` : '')
+
+/** Group items by their category, keeping the organiser's order. */
+export function groupItems<T extends { category: string }>(items: T[]): { category: string; items: T[] }[] {
+  const out: { category: string; items: T[] }[] = []
+  for (const it of items) {
+    const g = out.find((x) => x.category.toLowerCase() === it.category.toLowerCase())
+    if (g) g.items.push(it)
+    else out.push({ category: it.category, items: [it] })
+  }
+  return out
+}
+/** Does an included or choice item come with this ticket type? */
+export const itemFor = (it: { ticket_type_ids: string[] }, typeId: string) =>
+  it.ticket_type_ids.length === 0 || it.ticket_type_ids.includes(typeId)

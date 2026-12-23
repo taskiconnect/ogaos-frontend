@@ -15,6 +15,7 @@ import {
   updateEvent,
   updateTicketType,
   priceOrder,
+  saveEventItems,
   type EventTicketType,
   type FeeMode,
   type OgaEvent,
@@ -22,11 +23,12 @@ import {
 import { getBusiness } from '@/lib/api/business'
 import { useAuthStore } from '@/stores/authStore'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarDays, Copy, ExternalLink, MapPin, Pencil, Plus, ScanLine, Share2, Ticket, Trash2, X } from 'lucide-react'
+import { CalendarDays, Copy, ExternalLink, MapPin, Pencil, Plus, ScanLine, Share2, Ticket, Trash2, UtensilsCrossed, X } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { TicketCard } from './TicketCard'
+import { draftFromItems, itemsFromDraft, MenuEditor, MenuSummary, type MenuDraft } from './MenuEditor'
 
 const input = 'h-11 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-blue-500'
 const STATUS: Record<OgaEvent['status'], { label: string; cls: string }> = {
@@ -115,10 +117,13 @@ function CreateEventDialog({ onClose }: { onClose: () => void }) {
   const [maxPerOrder, setMaxPerOrder] = useState('10')
   const [feeMode, setFeeMode] = useState<FeeMode>('absorb')
   const [types, setTypes] = useState<TypeRow[]>([{ name: 'Regular', price: '', quantity: '100', description: '' }])
+  const [menu, setMenu] = useState<MenuDraft>({ mode: 'none', groups: [] })
   const setType = (i: number, patch: Partial<TypeRow>) => setTypes((t) => t.map((r, j) => (j === i ? { ...r, ...patch } : r)))
   const save = useMutation({
     mutationFn: () =>
       createEvent({
+        menu_mode: menu.mode,
+        items: itemsFromDraft(menu),
         title,
         venue,
         description,
@@ -139,7 +144,7 @@ function CreateEventDialog({ onClose }: { onClose: () => void }) {
       onClose()
       if (res.data?.id) window.location.assign(`/dashboard/events/${res.data.id}`)
     },
-    onError: (e) => toast.error(asApiError(e).message),
+    onError: (e) => toast.error(e instanceof Error && !('response' in e) ? e.message : asApiError(e).message),
   })
   const ok = title.trim() && venue.trim() && starts && types.every((t) => t.name.trim() && Number(t.quantity) > 0)
   return (
@@ -201,6 +206,7 @@ function CreateEventDialog({ onClose }: { onClose: () => void }) {
           <span>Most tickets one person can buy at once</span>
           <input className={`${input} w-24`} type="number" min={1} max={50} value={maxPerOrder} onChange={(e) => setMaxPerOrder(e.target.value)} />
         </label>
+        <MenuEditor value={menu} onChange={setMenu} ticketTypes={types.map((t, i) => ({ key: `type:${i}`, name: t.name.trim() }))} />
         <FeeChoice value={feeMode} onChange={setFeeMode} examplePrice={Math.round((Number(types.find((t) => Number(t.price) > 0)?.price) || 0) * 100)} />
         <button onClick={() => save.mutate()} disabled={!ok || save.isPending} className="h-11 rounded-xl bg-blue-600 font-semibold text-white disabled:opacity-40">
           {save.isPending ? 'Saving…' : 'Save event'}
@@ -219,6 +225,7 @@ export function EventManagePage({ id }: { id: string }) {
   const orders = useQuery({ queryKey: ['events', id, 'orders'], queryFn: () => listEventOrders(id) })
   const [editing, setEditing] = useState(false)
   const [typeEdit, setTypeEdit] = useState<EventTicketType | 'new' | null>(null)
+  const [menuEdit, setMenuEdit] = useState(false)
   const status = useMutation({
     mutationFn: (s: OgaEvent['status']) => updateEvent(id, { status: s }),
     onSuccess: (res) => {
@@ -277,7 +284,7 @@ export function EventManagePage({ id }: { id: string }) {
       </header>
 
       {ev.status === 'draft' && owner && (
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4">
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-500/30 bg-blue-500/10 p-4">
           <p className="text-sm">This event is a draft. Check the details and ticket preview, then publish it to start selling.</p>
           <button onClick={() => status.mutate('published')} disabled={status.isPending} className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
             {status.isPending ? 'Publishing…' : 'Publish and start selling'}
@@ -348,6 +355,28 @@ export function EventManagePage({ id }: { id: string }) {
             </ul>
           </section>
 
+          {((ev.menu_mode ?? 'none') !== 'none' && (ev.items ?? []).some((i) => i.is_active)) || (owner && ev.status !== 'cancelled') ? (
+            <section className="rounded-2xl border border-border bg-card">
+              <div className="flex items-center justify-between border-b border-border px-5 py-4">
+                <h2 className="flex items-center gap-2 font-semibold">
+                  <UtensilsCrossed className="size-4 text-blue-500" /> Food, drinks and more
+                </h2>
+                {owner && ev.status !== 'cancelled' && (
+                  <button onClick={() => setMenuEdit(true)} className="flex items-center gap-1.5 text-sm text-blue-400">
+                    {(ev.menu_mode ?? 'none') === 'none' ? <Plus className="size-4" /> : <Pencil className="size-4" />} {(ev.menu_mode ?? 'none') === 'none' ? 'Add' : 'Edit'}
+                  </button>
+                )}
+              </div>
+              {(ev.menu_mode ?? 'none') === 'none' ? (
+                <p className="px-5 py-4 text-sm text-muted-foreground">
+                  Optional. List the food and drinks at your event, let guests pick their meal, or sell extras with the ticket.
+                </p>
+              ) : (
+                <MenuSummary items={ev.items ?? []} typeName={(tid) => types.find((t) => t.id === tid)?.name ?? 'Ticket'} />
+              )}
+            </section>
+          ) : null}
+
           <section className="rounded-2xl border border-border bg-card">
             <h2 className="border-b border-border px-5 py-4 font-semibold">Buyers</h2>
             {orders.isLoading && <p className="p-5 text-sm text-muted-foreground">Loading…</p>}
@@ -360,6 +389,7 @@ export function EventManagePage({ id }: { id: string }) {
                     <p className="truncate text-xs text-muted-foreground">
                       {o.summary} · {[o.buyer_phone, o.buyer_email].filter(Boolean).join(' · ')}
                     </p>
+                    {o.extras && <p className="truncate text-xs text-muted-foreground">{o.extras}</p>}
                   </div>
                   <div className="text-right text-xs">
                     <p className="font-semibold tabular-nums">{o.subtotal ? naira(o.business_gets) : 'Free'}</p>
@@ -393,6 +423,7 @@ export function EventManagePage({ id }: { id: string }) {
               venue={ev.venue}
               holderName="Buyer's full name"
               typeName={types[0]?.name ?? 'Regular'}
+              includes={includesPreview(ev, types[0]?.id)}
               seq={1}
               of={1}
               code="OGA-SAMP-LE00"
@@ -405,8 +436,49 @@ export function EventManagePage({ id }: { id: string }) {
       </div>
 
       {editing && <EditEventDialog ev={ev} onClose={() => setEditing(false)} />}
+      {menuEdit && <MenuDialog ev={ev} onClose={() => setMenuEdit(false)} />}
       {typeEdit && <TicketTypeDialog eventId={ev.id} type={typeEdit === 'new' ? null : typeEdit} onClose={() => setTypeEdit(null)} />}
     </main>
+  )
+}
+
+function includesPreview(ev: OgaEvent, typeId?: string) {
+  if ((ev.menu_mode ?? 'none') === 'none' || !typeId) return undefined
+  const out: string[] = []
+  for (const i of ev.items ?? []) {
+    if (!i.is_active || i.kind === 'paid' || out.includes(i.category)) continue
+    if (i.ticket_type_ids.length === 0 || i.ticket_type_ids.includes(typeId)) out.push(i.category)
+  }
+  return out
+}
+
+function MenuDialog({ ev, onClose }: { ev: OgaEvent; onClose: () => void }) {
+  const qc = useQueryClient()
+  const [menu, setMenu] = useState<MenuDraft>(() => draftFromItems(ev.menu_mode, ev.items ?? []))
+  const save = useMutation({
+    mutationFn: () => saveEventItems(ev.id, { menu_mode: menu.mode, items: itemsFromDraft(menu) }),
+    onSuccess: (res) => {
+      toast.success(res.message ?? 'Saved.')
+      void qc.invalidateQueries({ queryKey: ['events'] })
+      onClose()
+    },
+    onError: (e) => toast.error(e instanceof Error && !('response' in e) ? e.message : asApiError(e).message),
+  })
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-lg">
+        <DialogTitle>Food, drinks and more</DialogTitle>
+        <DialogDescription>
+          {ev.tickets_sold > 0
+            ? 'Changes apply to new buyers. People who already ordered keep what they chose.'
+            : 'Buyers see this on the ticket page. Leave it off if there is nothing to list.'}
+        </DialogDescription>
+        <MenuEditor value={menu} onChange={setMenu} ticketTypes={(ev.ticket_types ?? []).map((t) => ({ key: t.id, name: t.name }))} />
+        <button onClick={() => save.mutate()} disabled={save.isPending} className="h-11 rounded-xl bg-blue-600 font-semibold text-white disabled:opacity-40">
+          {save.isPending ? 'Saving…' : 'Save'}
+        </button>
+      </DialogContent>
+    </Dialog>
   )
 }
 

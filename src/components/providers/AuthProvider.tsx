@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 
 // Public copy must be present before browser-side session restoration.
-const PUBLIC_SSR_ROUTES = new Set(['/faqs', '/faq', '/terms', '/privacy', '/contact', '/mobile-app'])
+const PUBLIC_SSR_ROUTES = new Set(['/faqs', '/faq', '/terms', '/privacy', '/contact', '/mobile-app', '/support', '/affiliates'])
 export default function AuthProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const isPublicPage = PUBLIC_SSR_ROUTES.has((pathname ?? '').replace(/\/$/, ''))

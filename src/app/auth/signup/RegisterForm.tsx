@@ -28,6 +28,7 @@ import {
   User,
 } from 'lucide-react'
 import Link from 'next/link'
+import { storedReferral } from '@/lib/api/affiliate'
 
 // ─────────────────────────────────────────────────────────
 // Business categories
@@ -268,6 +269,12 @@ export default function RegisterForm() {
       referral_code: '',
     },
   })
+
+  // An affiliate link remembered in this browser fills in the referral code.
+  useEffect(() => {
+    const code = storedReferral()
+    if (code && !form.getValues('referral_code')) form.setValue('referral_code', code)
+  }, [form])
 
   // States — fetched once, cached forever (static data)
   const { data: states = [], isLoading: statesLoading } = useQuery({

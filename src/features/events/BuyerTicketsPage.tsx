@@ -89,6 +89,27 @@ export function BuyerTicketsPage({ token }: { token: string }) {
         </p>
       </section>
 
+      {(d.extras ?? []).length > 0 && (
+        <section className="rounded-3xl bg-white p-6" aria-label="Your food, drinks and extras">
+          <h2 className="text-lg font-bold">Your food, drinks and extras</h2>
+          <p className="mt-1 text-sm text-[#475569]">Show your ticket to collect them at the event.</p>
+          <ul className="mt-3 divide-y divide-[#E2E8F0]">
+            {d.extras!.map((x) => (
+              <li key={`${x.category}-${x.name}`} className="flex justify-between gap-3 py-2.5 text-[15px]">
+                <span>
+                  <strong className="tabular-nums">{x.quantity} ×</strong> {x.name}
+                  <span className="block text-xs text-[#64748B]">
+                    {x.category}
+                    {x.kind === 'choice' ? ' · included' : ''}
+                  </span>
+                </span>
+                {x.kind === 'paid' && <span className="shrink-0 font-semibold tabular-nums">{naira(x.unit_price * x.quantity)}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className="flex flex-col items-center gap-6 py-2">
         {d.tickets.map((t, i) => (
           <div key={t.code} className="flex flex-col items-center gap-2">
@@ -103,6 +124,7 @@ export function BuyerTicketsPage({ token }: { token: string }) {
               venue={ev.venue}
               holderName={t.holder_name}
               typeName={t.type_name}
+              includes={t.includes}
               seq={t.seq}
               of={d.count}
               code={t.code}

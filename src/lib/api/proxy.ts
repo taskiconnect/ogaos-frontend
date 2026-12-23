@@ -8,7 +8,9 @@ export function backendBase() {
 }
 export function frontendCookie(cookie: string) {
   // Cookie paths belong to this application's public route space.
-  return cookie.replace(/Path=\/api\/v1\/admin(?=;|$)/gi, "Path=/api/admin");
+  return cookie
+    .replace(/Path=\/api\/v1\/admin(?=;|$)/gi, "Path=/api/admin")
+    .replace(/Path=\/api\/v1\/affiliate(?=;|$)/gi, "Path=/api/affiliate");
 }
 export async function proxyRequest(
   req: NextRequest,

@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation'
 
 const LABELS: Record<string, string> = {
   admins: 'Admins',
+  affiliates: 'Affiliates',
   businesses: 'Businesses',
   coupons: 'Coupons',
   profile: 'Profile',
