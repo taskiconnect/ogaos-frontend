@@ -134,7 +134,7 @@ function CustomerPicker({
       </div>
 
       {open && (
-        <div className="absolute top-full mt-1 left-0 right-0 z-20 bg-dash-surface border border-dash-border rounded-xl shadow-xl overflow-hidden max-h-56 overflow-y-auto">
+        <div className="absolute top-full mt-1 left-0 right-0 z-20 bg-dash-surface border border-dash-border rounded-xl shadow-xl overflow-hidden max-h-56 overflow-y-auto oga-card">
           {filtered.map((c) => (
             <button
               key={c.id}
@@ -685,7 +685,7 @@ export default function RecordSaleModal({ open, onOpenChange, onSuccess }: Props
                             className="w-full h-10 rounded-xl bg-dash-surface border border-dash-border px-3 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-2 focus:ring-primary/30"
                           />
                           {srch.length > 0 && filteredProds.length > 0 && (
-                            <div className="absolute top-full mt-1 left-0 right-0 z-10 bg-dash-surface border border-dash-border rounded-xl shadow-xl overflow-hidden">
+                            <div className="absolute top-full mt-1 left-0 right-0 z-10 bg-dash-surface border border-dash-border rounded-xl shadow-xl overflow-hidden oga-card">
                               {filteredProds.map((p) => (
                                 <button
                                   key={p.id}

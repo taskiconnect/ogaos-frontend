@@ -14,7 +14,7 @@ export default async function PaymentCallbackPage({
   const reference = p.reference || p.trxref
   return (
     <main className="grid min-h-screen place-items-center bg-background p-6 text-foreground">
-      <section className="max-w-xl rounded-3xl border border-border bg-card p-8 sm:p-10">
+      <section className="max-w-xl rounded-3xl border border-border bg-card p-8 sm:p-10 oga-card">
         <span className="mb-6 grid size-14 place-items-center rounded-2xl bg-amber-500/10 text-amber-400">
           <Clock3 className="size-7" />
         </span>

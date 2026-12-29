@@ -342,7 +342,7 @@ export default function PayoutAccountSection() {
           </button>
         </div>
 
-        <div className="rounded-xl border border-white/8 bg-white/2 p-4 space-y-1">
+        <div className="rounded-xl border border-white/8 bg-white/2 p-4 space-y-1 oga-card">
           <p className="text-xs text-gray-500">Adding account for</p>
           <p className="text-sm font-semibold text-white">{verification?.account_name}</p>
           <p className="text-xs text-gray-400">
@@ -414,7 +414,7 @@ export default function PayoutAccountSection() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-white/8 bg-white/2 p-4">
+        <div className="rounded-2xl border border-white/8 bg-white/2 p-4 oga-card">
           {step === 'idle' && renderAccountCard()}
           {step === 'form' && renderForm()}
           {step === 'otp' && renderOTP()}

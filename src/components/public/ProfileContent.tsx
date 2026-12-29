@@ -293,7 +293,7 @@ export function ProfileContent({ biz, digital, physical, services, keywords, gal
         <div id="about" className="grid grid-cols-1 gap-6 pb-20 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-7">
             {biz.description && (
-              <div className="rounded-2xl border border-dash-border bg-dash-surface p-6">
+              <div className="rounded-2xl border border-dash-border bg-dash-surface p-6 oga-card">
                 <h2 className="mb-3 text-[11px] font-black uppercase tracking-widest text-muted-foreground">
                   About
                 </h2>
@@ -335,7 +335,7 @@ export function ProfileContent({ biz, digital, physical, services, keywords, gal
                       href={safeHttpUrl(biz.storefront_video_url)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-4 rounded-2xl border border-dash-border bg-dash-surface p-4 transition-colors hover:bg-dash-hover"
+                      className="flex items-center gap-4 rounded-2xl border border-dash-border bg-dash-surface p-4 transition-colors hover:bg-dash-hover oga-card"
                     >
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-red-500/30 bg-red-500/20">
                         <Play className="ml-0.5 h-6 w-6 text-red-400" />
@@ -354,7 +354,7 @@ export function ProfileContent({ biz, digital, physical, services, keywords, gal
             )}
 
             {keywords.length > 0 && (
-              <div className="rounded-2xl border border-dash-border bg-dash-surface p-5">
+              <div className="rounded-2xl border border-dash-border bg-dash-surface p-5 oga-card">
                 <h2 className="mb-3 text-[11px] font-black uppercase tracking-widest text-muted-foreground">
                   Tags
                 </h2>
@@ -380,7 +380,7 @@ export function ProfileContent({ biz, digital, physical, services, keywords, gal
                 </h2>
                 <div
                   ref={mapRef}
-                  className="overflow-hidden rounded-2xl border border-dash-border bg-dash-surface"
+                  className="overflow-hidden rounded-2xl border border-dash-border bg-dash-surface oga-card"
                   style={{ height: '260px' }}
                 >
                   {mapLoaded ? (
@@ -415,7 +415,7 @@ export function ProfileContent({ biz, digital, physical, services, keywords, gal
               </div>
             )}
 
-            <div className="space-y-4 rounded-2xl border border-dash-border bg-dash-surface p-5">
+            <div className="space-y-4 rounded-2xl border border-dash-border bg-dash-surface p-5 oga-card">
               <h2 className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">
                 Contact & Info
               </h2>
@@ -460,7 +460,7 @@ export function ProfileContent({ biz, digital, physical, services, keywords, gal
               )}
             </div>
 
-            <div className="rounded-2xl border border-dash-border bg-dash-surface p-5">
+            <div className="rounded-2xl border border-dash-border bg-dash-surface p-5 oga-card">
               <h2 className="mb-4 text-[11px] font-black uppercase tracking-widest text-muted-foreground">
                 Share this business
               </h2>
@@ -518,7 +518,7 @@ export function ProfileContent({ biz, digital, physical, services, keywords, gal
                 <button
                   key={`${url}-${i}`}
                   onClick={() => setLightbox({ images: gallery, idx: i })}
-                  className="group relative cursor-zoom-in overflow-hidden rounded-2xl border border-dash-border bg-dash-surface"
+                  className="group relative cursor-zoom-in overflow-hidden rounded-2xl border border-dash-border bg-dash-surface oga-card"
                   style={{ aspectRatio: '4/3' }}
                 >
                   <Image

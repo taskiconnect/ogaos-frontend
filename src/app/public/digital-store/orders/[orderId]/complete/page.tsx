@@ -17,7 +17,7 @@ export default async function DigitalOrderCompletePage({ params, searchParams }:
   if (!token) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background px-4">
-        <div className="w-full max-w-lg rounded-2xl border border-red-500/20 bg-dash-surface p-8">
+        <div className="w-full max-w-lg rounded-2xl border border-red-500/20 bg-dash-surface p-8 oga-card">
           <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-red-500/20 bg-red-500/10">
             <span className="text-xl">⚠️</span>
           </div>
@@ -62,10 +62,10 @@ export default async function DigitalOrderCompletePage({ params, searchParams }:
         </div>
 
         {/* Main card */}
-        <div className="rounded-2xl border border-white/8 bg-dash-surface p-6 shadow-lg">
+        <div className="rounded-2xl border border-white/8 bg-dash-surface p-6 shadow-lg oga-card">
           {/* Status grid */}
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-xl border border-white/8 bg-white/[0.02] p-4">
+            <div className="rounded-xl border border-white/8 bg-white/[0.02] p-4 oga-card">
               <div className="flex items-center gap-2 text-gray-500 mb-2">
                 <CreditCard className="h-3.5 w-3.5" />
                 <p className="text-[10px] font-semibold uppercase tracking-wide">Payment status</p>
@@ -73,7 +73,7 @@ export default async function DigitalOrderCompletePage({ params, searchParams }:
               <p className="text-base font-semibold capitalize text-white">{data.payment_status}</p>
             </div>
 
-            <div className="rounded-xl border border-white/8 bg-white/[0.02] p-4">
+            <div className="rounded-xl border border-white/8 bg-white/[0.02] p-4 oga-card">
               <div className="flex items-center gap-2 text-gray-500 mb-2">
                 <Package className="h-3.5 w-3.5" />
                 <p className="text-[10px] font-semibold uppercase tracking-wide">
@@ -85,7 +85,7 @@ export default async function DigitalOrderCompletePage({ params, searchParams }:
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/8 bg-white/[0.02] p-4">
+            <div className="rounded-xl border border-white/8 bg-white/[0.02] p-4 oga-card">
               <div className="flex items-center gap-2 text-gray-500 mb-2">
                 <CheckCircle className="h-3.5 w-3.5" />
                 <p className="text-[10px] font-semibold uppercase tracking-wide">Access granted</p>
@@ -99,7 +99,7 @@ export default async function DigitalOrderCompletePage({ params, searchParams }:
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/8 bg-white/[0.02] p-4">
+            <div className="rounded-xl border border-white/8 bg-white/[0.02] p-4 oga-card">
               <div className="flex items-center gap-2 text-gray-500 mb-2">
                 <Clock className="h-3.5 w-3.5" />
                 <p className="text-[10px] font-semibold uppercase tracking-wide">Access expires</p>

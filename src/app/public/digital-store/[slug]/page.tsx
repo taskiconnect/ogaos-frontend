@@ -72,7 +72,7 @@ export default async function DigitalStorePage({ params }: PageProps) {
       {/* ── PRODUCTS GRID ──────────────────────────────────────── */}
       <section className="mx-auto max-w-6xl px-4 py-10 sm:py-12 sm:px-6 lg:px-8">
         {store.products.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-white/10 bg-dash-surface p-16 text-center">
+          <div className="rounded-3xl border border-dashed border-white/10 bg-dash-surface p-16 text-center oga-card">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/8 bg-white/[0.03]">
               <Package className="h-6 w-6 text-gray-500" />
             </div>
@@ -93,7 +93,7 @@ export default async function DigitalStorePage({ params }: PageProps) {
               {store.products.map((product) => (
                 <article
                   key={product.id}
-                  className="group flex flex-col overflow-hidden rounded-3xl border border-white/8 bg-dash-surface transition hover:border-white/14 hover:bg-dash-raised hover:shadow-xl hover:shadow-black/20"
+                  className="group flex flex-col overflow-hidden rounded-3xl border border-white/8 bg-dash-surface transition hover:border-white/14 hover:bg-dash-raised hover:shadow-xl hover:shadow-black/20 oga-card"
                 >
                   {/* Cover */}
                   <div className="relative h-52 w-full overflow-hidden bg-dash-subtle">

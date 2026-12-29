@@ -212,7 +212,7 @@ export default function SettingsPage() {
               </div>
 
               {/* Location */}
-              <div className="rounded-2xl border border-white/8 bg-white/2 p-4">
+              <div className="rounded-2xl border border-white/8 bg-white/2 p-4 oga-card">
                 <div className="flex items-start gap-3 mb-4">
                   <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
                     <MapPinned className="w-4 h-4 text-primary" />

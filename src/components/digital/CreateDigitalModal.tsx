@@ -293,9 +293,9 @@ export function CreateDigitalModal({ open, onOpenChange, onSuccess }: CreateProp
                 <span className="normal-case font-normal text-gray-600">(optional)</span>
               </label>
 
-              <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-4">
+              <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-4 oga-card">
                 <div className="flex items-start gap-4">
-                  <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+                  <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/5 oga-card">
                     {coverPreviewUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
@@ -436,9 +436,9 @@ export function CreateDigitalModal({ open, onOpenChange, onSuccess }: CreateProp
                   Digital File *
                 </label>
 
-                <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-4">
+                <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-4 oga-card">
                   <div className="flex items-start gap-4">
-                    <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/5 oga-card">
                       <FileUp className="h-6 w-6 text-gray-500" />
                     </div>
 

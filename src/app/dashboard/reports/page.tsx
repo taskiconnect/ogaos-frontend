@@ -36,6 +36,9 @@ export default function ReportsPage() {
           A weekly summary arrives every Saturday at 11:55 pm, and a monthly one on the last day of each month. Open
           any summary or download it as a PDF.
         </p>
+        <Link href="/dashboard/reports/monthly" className="mt-4 inline-flex h-10 items-center rounded-xl bg-primary px-4 text-sm font-semibold text-white">
+          Open the monthly report: every month side by side
+        </Link>
       </header>
 
       <div className="flex gap-2" role="tablist" aria-label="Summary type">
@@ -79,7 +82,7 @@ export default function ReportsPage() {
         {reports.data?.map((r) => {
           const pct = changePct(r.sales_total, r.previous_sales_total)
           return (
-            <li key={r.id} className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+            <li key={r.id} className="rounded-2xl border border-border bg-card p-4 sm:p-5 oga-card">
               <div className="flex flex-wrap items-center gap-4">
                 <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-500/10 text-blue-400">
                   <FileBarChart className="size-5" />

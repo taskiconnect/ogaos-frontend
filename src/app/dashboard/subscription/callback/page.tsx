@@ -122,7 +122,7 @@ export default function SubscriptionCallbackContent() {
   if (stage === 'failed' || stage === 'error') {
     const failed = stage === 'failed'
     return (
-      <div className="mx-auto max-w-2xl rounded-3xl border border-white/10 bg-white/2 p-10 text-center">
+      <div className="mx-auto max-w-2xl rounded-3xl border border-white/10 bg-white/2 p-10 text-center oga-card">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-red-500/20 bg-red-500/10">
           <AlertCircle className="h-6 w-6 text-red-400" />
         </div>
@@ -159,7 +159,7 @@ export default function SubscriptionCallbackContent() {
 
   if (stage === 'pending') {
     return (
-      <div className="mx-auto max-w-2xl rounded-3xl border border-white/10 bg-white/2 p-10 text-center">
+      <div className="mx-auto max-w-2xl rounded-3xl border border-white/10 bg-white/2 p-10 text-center oga-card">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-500/20 bg-amber-500/10">
           <Clock className="h-6 w-6 text-amber-400" />
         </div>
@@ -189,7 +189,7 @@ export default function SubscriptionCallbackContent() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl rounded-3xl border border-white/10 bg-white/2 p-10 text-center">
+    <div className="mx-auto max-w-2xl rounded-3xl border border-white/10 bg-white/2 p-10 text-center oga-card">
       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10">
         <Loader2 className="h-6 w-6 animate-spin text-primary" />
       </div>

@@ -1,5 +1,6 @@
 import type { PublicBusiness } from '@/types/public'
 import { BadgeCheck, MapPin } from 'lucide-react'
+import ThemeToggle from '@/components/shared/ThemeToggle'
 import Image from 'next/image'
 
 interface Props {
@@ -55,15 +56,16 @@ export function HeroBanner({ biz }: Props) {
             )}
           </div>
           {biz.category && (
-            <p className="mt-1 break-words text-xs text-slate-200 sm:text-sm">{biz.category}</p>
+            <p className="mt-1 break-words text-xs text-gray-300 sm:text-sm">{biz.category}</p>
           )}
           {location && (
-            <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-5 text-slate-300">
+            <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-5 text-gray-300">
               <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
               <span className="break-words">{location}</span>
             </p>
           )}
         </div>
+        <ThemeToggle className="shrink-0 self-start bg-[#ffffff99] dark:bg-[#ffffff1a]" />
       </div>
     </section>
   )

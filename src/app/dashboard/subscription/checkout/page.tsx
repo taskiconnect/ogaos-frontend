@@ -106,7 +106,7 @@ export default function SubscriptionCheckoutPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
             <div className="lg:col-span-3 space-y-5">
-              <div className="rounded-3xl border border-white/10 bg-white/2 p-6 space-y-5">
+              <div className="rounded-3xl border border-white/10 bg-white/2 p-6 space-y-5 oga-card">
                 <div>
                   <p className="text-xs uppercase tracking-wider text-gray-500 font-semibold">
                     Selected package
@@ -150,7 +150,7 @@ export default function SubscriptionCheckoutPage() {
             </div>
 
             <div className="lg:col-span-2">
-              <div className="rounded-3xl border border-white/10 bg-white/2 p-6 space-y-4 sticky top-24">
+              <div className="rounded-3xl border border-white/10 bg-white/2 p-6 space-y-4 sticky top-24 oga-card">
                 <h3 className="text-lg font-semibold text-white">Order Summary</h3>
 
                 <div className="space-y-3 text-sm">

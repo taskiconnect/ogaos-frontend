@@ -19,7 +19,7 @@ function Change({ cur, prev, unit, inverse = false }: { cur: number; prev: numbe
 
 function Kpi({ label, value, children, tone }: { label: string; value: string; children?: React.ReactNode; tone?: 'bad' }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+    <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 oga-card">
       <p className="text-xs text-muted-foreground sm:text-sm">{label}</p>
       <p className={`mt-2 text-xl font-semibold tracking-tight sm:text-2xl ${tone === 'bad' ? 'text-red-400' : ''}`}>{value}</p>
       <div className="mt-1.5">{children}</div>
@@ -57,7 +57,7 @@ function Table({ head, rows, empty }: { head: string[]; rows: (string | number)[
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-border bg-card p-5">
+    <section className="rounded-2xl border border-border bg-card p-5 oga-card">
       <h2 className="mb-3 font-semibold">{title}</h2>
       {children}
     </section>

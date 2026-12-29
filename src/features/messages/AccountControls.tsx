@@ -73,7 +73,7 @@ export default function AccountControls({ id }: { id: string }) {
   }
   if (role !== "super_admin") return null;
   return (
-    <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
+    <section className="space-y-4 rounded-2xl border border-border bg-card p-5 oga-card">
       <h2 className="text-xl font-semibold">Account controls</h2>
       <p className="text-sm text-muted-foreground">
         Suspend or close access while retaining financial records. Permanent

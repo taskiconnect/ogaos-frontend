@@ -174,7 +174,7 @@ export default function ProductsPage() {
                       {/* Image or placeholder */}
                       <button
                         onClick={() => setSelected(product)}
-                        className="w-11 h-11 rounded-xl bg-white/5 border border-white/10 overflow-hidden flex items-center justify-center shrink-0"
+                        className="w-11 h-11 rounded-xl bg-white/5 border border-white/10 overflow-hidden flex items-center justify-center shrink-0 oga-card"
                       >
                         {product.image_url ? (
                           <img

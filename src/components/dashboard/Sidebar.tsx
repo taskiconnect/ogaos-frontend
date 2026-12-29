@@ -106,16 +106,18 @@ function NavItem({ href, icon: Icon, label, collapsed, active, badge = 0, locked
       title={collapsed ? label : undefined}
       className={cn(
         'relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 group',
-        active
-          ? 'bg-primary/15 text-primary border border-primary/25'
-          : 'text-gray-400 hover:text-white hover:bg-white/5',
+        active ? 'text-foreground font-semibold' : 'text-gray-400 hover:text-white hover:bg-white/5',
       )}
     >
       {active && (
-        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-primary rounded-r-full" />
+        <motion.span
+          layoutId="oga-nav-pill"
+          transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+          className="absolute inset-0 -z-0 rounded-xl bg-card shadow-[0_1px_2px_rgba(16,24,40,.06),0_6px_16px_rgba(16,24,40,.06)] dark:border dark:border-white/10 dark:bg-white/8 dark:shadow-none"
+        />
       )}
 
-      <span className="relative shrink-0">
+      <span className="relative z-10 shrink-0">
         <Icon className={cn('w-4 h-4', active ? 'text-primary' : '')} />
         {badge > 0 && collapsed && (
           <span className="absolute -right-1 -top-1 size-2 rounded-full bg-red-500" aria-hidden />
@@ -129,7 +131,7 @@ function NavItem({ href, icon: Icon, label, collapsed, active, badge = 0, locked
             animate={{ opacity: 1, width: 'auto' }}
             exit={{ opacity: 0, width: 0 }}
             transition={{ duration: 0.15 }}
-            className="overflow-hidden whitespace-nowrap"
+            className="relative z-10 overflow-hidden whitespace-nowrap"
           >
             {label}
           </motion.span>
@@ -137,12 +139,12 @@ function NavItem({ href, icon: Icon, label, collapsed, active, badge = 0, locked
       </AnimatePresence>
 
       {locked && !collapsed && (
-        <LockKeyhole className="ml-auto size-3.5 shrink-0 text-gray-600" aria-label="Not on your package" />
+        <LockKeyhole className="relative z-10 ml-auto size-3.5 shrink-0 text-gray-600" aria-label="Not on your package" />
       )}
 
       {badge > 0 && !collapsed && (
         <span
-          className="ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-red-500 px-1.5 text-[10px] font-bold text-white"
+          className="relative z-10 ml-auto grid h-5 min-w-5 place-items-center rounded-md bg-oga px-1.5 text-[10px] font-bold text-white"
           aria-label={`${badge} unread`}
         >
           {badge > 9 ? '9+' : badge}
@@ -188,14 +190,16 @@ function SidebarInner({ collapsed, onCollapse }: { collapsed: boolean; onCollaps
       {/* Logo */}
       <div
         className={cn(
-          'flex items-center h-16 px-4 border-b border-white/8 shrink-0',
+          'flex items-center h-16 px-4 border-b border-transparent dark:border-white/8 shrink-0',
           collapsed ? 'justify-center' : 'justify-between',
         )}
       >
         {!collapsed && (
           <Link href="/dashboard" className="flex items-center gap-2.5" aria-label="OgaOS dashboard">
-            {/* eslint-disable-next-line @next/next/no-img-element -- same remote logo as the site header */}
-            <img src="https://ik.imagekit.io/jwrqb9lqx/TaskiConnect%20Website/OgaOS%20logo.png" alt="OgaOS" className="h-8 w-auto object-contain" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- brand logo, a colour one for light and a white one for dark */}
+            <img src="/brand/ogaos-logo-colour.svg" alt="OgaOS" className="h-9 w-auto object-contain dark:hidden" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- brand logo */}
+            <img src="/brand/ogaos-logo-white.svg" alt="OgaOS" className="hidden h-9 w-auto object-contain dark:block" />
           </Link>
         )}
 
@@ -264,12 +268,12 @@ function SidebarInner({ collapsed, onCollapse }: { collapsed: boolean; onCollaps
       </nav>
 
       {/* User + Logout */}
-      <div className="shrink-0 border-t border-white/8 p-2 space-y-1">
+      <div className="shrink-0 border-t border-black/5 dark:border-white/8 p-2 space-y-1">
         {!collapsed && (
           <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl">
             <div
               className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0"
-              style={{ background: 'linear-gradient(135deg, #002b9d 0%, #3f9af5 100%)' }}
+              style={{ background: 'linear-gradient(135deg, #1c35ea 0%, #0b7a5e 100%)' }}
             >
               {getInitials(displayName)}
             </div>
@@ -337,7 +341,7 @@ export default function Sidebar() {
       <motion.aside
         animate={{ width: collapsed ? 72 : 288 }}
         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-        className="hidden lg:flex flex-col fixed top-0 left-0 bottom-0 z-20 bg-[#0a0a0f] border-r border-white/8 overflow-hidden"
+        className="hidden lg:flex flex-col fixed top-0 left-0 bottom-0 z-20 bg-background dark:bg-[#0a0a0f] border-r border-transparent dark:border-white/8 overflow-hidden"
       >
         <SidebarInner collapsed={collapsed} onCollapse={() => setCollapsed((c) => !c)} />
       </motion.aside>
@@ -359,7 +363,7 @@ export default function Sidebar() {
               animate={{ x: 0 }}
               exit={{ x: -300 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:hidden fixed top-0 left-0 bottom-0 w-72 z-50 bg-[#0a0a0f] border-r border-white/8"
+              className="lg:hidden fixed top-0 left-0 bottom-0 w-72 z-50 bg-background dark:bg-[#0a0a0f] border-r border-transparent dark:border-white/8"
             >
               <button
                 onClick={() => setMobileOpen(false)}

@@ -13,7 +13,7 @@ export default function PublicSearchResultsList({
 }: PublicSearchResultsListProps) {
   if (!results.length) {
     return (
-      <div className="rounded-2xl border border-white/8 bg-white/2 p-14 text-center">
+      <div className="rounded-2xl border border-white/8 bg-white/2 p-14 text-center oga-card">
         <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/8 bg-white/4">
           <SearchX className="h-6 w-6 text-muted-foreground" />
         </div>
@@ -31,12 +31,12 @@ export default function PublicSearchResultsList({
         <Link
           key={item.id}
           href={`/public/${item.slug}`}
-          className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/8 bg-white/2.5 p-5 transition-all duration-200 hover:border-primary/25 hover:bg-white/[0.045] hover:shadow-lg hover:shadow-black/20"
+          className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/8 bg-white/2.5 p-5 transition-all duration-200 hover:border-primary/25 hover:bg-white/[0.045] hover:shadow-lg hover:shadow-black/20 oga-card"
         >
           <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/5 to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
 
           <div className="relative flex items-start gap-4">
-            <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white/5 shadow-sm">
+            <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-white/5 shadow-sm oga-card">
               {item.logo_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={item.logo_url} alt={item.name} className="h-full w-full object-cover" />

@@ -35,7 +35,7 @@ export default function TaxCalculator() {
     'w-full h-10 px-3 rounded-xl bg-dash-subtle border border-dash-border text-foreground text-sm placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/30 transition-all'
 
   return (
-    <div className="rounded-2xl border border-dash-border bg-dash-surface p-6">
+    <div className="rounded-2xl border border-dash-border bg-dash-surface p-6 oga-card">
       {/* Header */}
       <div className="flex items-center gap-2 mb-6">
         <div className="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">

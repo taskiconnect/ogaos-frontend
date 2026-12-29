@@ -123,7 +123,7 @@ export function SalesChart({ sales, loading, error }: { sales: Sale[]; loading: 
   const tickEvery = series.length > 20 ? 4 : series.length > 10 ? 2 : 0
 
   return (
-    <section className="min-w-0 rounded-2xl border border-border bg-card p-5 sm:p-6">
+    <section className="min-w-0 rounded-2xl border border-border bg-card p-5 sm:p-6 oga-card">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">Sales in {monthName}</h2>

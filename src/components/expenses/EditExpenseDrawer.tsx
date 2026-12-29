@@ -122,7 +122,7 @@ export default function EditExpenseDrawer({ expense, onClose, onSuccess }: Props
         </div>
 
         <div className="flex-1 space-y-5 p-6">
-          <div className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+          <div className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.02] p-4 oga-card">
             <div className="flex items-center justify-between">
               <span
                 className={cn(

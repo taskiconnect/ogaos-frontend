@@ -1,5 +1,6 @@
 'use client'
 import NotificationBell from '@/features/messages/NotificationBell'
+import ThemeToggle from '@/components/shared/ThemeToggle'
 import { getInitials } from '@/lib/utils'
 import { useAuthStore } from '@/stores/authStore'
 import { ArrowUpRight } from 'lucide-react'
@@ -19,6 +20,7 @@ const LABELS: Record<string, string> = {
   settings: 'Settings',
   subscription: 'Subscription',
   messages: 'Messages',
+  reports: 'Summaries',
   sell: 'Sell',
   attendance: 'Attendance',
   fees: 'Monthly fees',
@@ -40,9 +42,10 @@ export default function DashboardHeader() {
         <span className="font-medium">{title}</span>
       </nav>
       <div className="flex items-center gap-4">
+        <ThemeToggle />
         <Link
           href="/dashboard/subscription"
-          className="hidden items-center gap-1.5 text-xs font-medium text-blue-400 sm:flex"
+          className="hidden items-center gap-1.5 text-xs font-medium text-primary sm:flex"
         >
           Manage plan
           <ArrowUpRight className="size-3.5" />

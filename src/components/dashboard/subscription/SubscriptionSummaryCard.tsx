@@ -23,7 +23,7 @@ export default function SubscriptionSummaryCard({
   const status = subscription && subscription.plan !== 'free' && !isSubscriptionUsable(subscription) && ['active', 'grace_period'].includes(subscription.status) ? 'expired' : subscription?.status ?? 'active'
 
   return (
-    <div className="rounded-3xl border border-white/10 bg-white/2 p-6">
+    <div className="rounded-3xl border border-white/10 bg-white/2 p-6 oga-card">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <p className="text-xs uppercase tracking-wider text-gray-500 font-semibold">
@@ -49,7 +49,7 @@ export default function SubscriptionSummaryCard({
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
-        <div className="rounded-2xl border border-white/8 bg-white/3 p-4">
+        <div className="rounded-2xl border border-white/8 bg-white/3 p-4 oga-card">
           <div className="flex items-center gap-2 text-gray-400 text-xs uppercase font-semibold">
             <Crown className="w-4 h-4" />
             Plan
@@ -57,7 +57,7 @@ export default function SubscriptionSummaryCard({
           <p className="mt-2 text-lg font-bold text-white capitalize">{plan}</p>
         </div>
 
-        <div className="rounded-2xl border border-white/8 bg-white/3 p-4">
+        <div className="rounded-2xl border border-white/8 bg-white/3 p-4 oga-card">
           <div className="flex items-center gap-2 text-gray-400 text-xs uppercase font-semibold">
             <CalendarClock className="w-4 h-4" />
             Started
@@ -67,7 +67,7 @@ export default function SubscriptionSummaryCard({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/8 bg-white/3 p-4">
+        <div className="rounded-2xl border border-white/8 bg-white/3 p-4 oga-card">
           <div className="flex items-center gap-2 text-gray-400 text-xs uppercase font-semibold">
             <CalendarClock className="w-4 h-4" />
             Renews / Ends

@@ -312,7 +312,7 @@ export default function CreateInvoiceModal({ open, onOpenChange, onSuccess, edit
               {items.map((item, i) => (
                 <div
                   key={i}
-                  className="bg-white/[0.02] border border-white/5 rounded-xl p-3 space-y-2"
+                  className="bg-white/[0.02] border border-white/5 rounded-xl p-3 space-y-2 oga-card"
                 >
                   <input
                     value={item.description}
@@ -427,7 +427,7 @@ export default function CreateInvoiceModal({ open, onOpenChange, onSuccess, edit
           </div>
 
           {/* Totals */}
-          <div className="bg-white/[0.02] border border-white/5 rounded-xl p-4 space-y-2 text-sm">
+          <div className="bg-white/[0.02] border border-white/5 rounded-xl p-4 space-y-2 text-sm oga-card">
             <div className="flex justify-between text-gray-400">
               <span>Subtotal</span>
               <span>₦{subTotal.toLocaleString('en-NG', { minimumFractionDigits: 2 })}</span>

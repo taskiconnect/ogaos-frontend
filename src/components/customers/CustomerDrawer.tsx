@@ -89,7 +89,7 @@ export default function CustomerDrawer({ customer: c, onClose, onSuccess }: Prop
             </div>
 
             {/* Contact */}
-            <div className="bg-white/[0.02] border border-white/10 rounded-2xl p-4 space-y-3">
+            <div className="bg-white/[0.02] border border-white/10 rounded-2xl p-4 space-y-3 oga-card">
               <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
                 Contact
               </h4>
@@ -129,7 +129,7 @@ export default function CustomerDrawer({ customer: c, onClose, onSuccess }: Prop
                 <p className="text-[10px] text-gray-500 mt-0.5">Orders</p>
               </div>
               <div
-                className={`border rounded-xl p-3 text-center ${c.outstanding_debt > 0 ? 'bg-red-500/5 border-red-500/20' : 'bg-white/[0.02] border-white/10'}`}
+                className={`border rounded-xl p-3 text-center ${c.outstanding_debt > 0 ? 'bg-red-500/5 border-red-500/20' : 'bg-white/[0.02] border-white/10'} oga-card`}
               >
                 <AlertTriangle
                   className={`w-4 h-4 mx-auto mb-1 ${c.outstanding_debt > 0 ? 'text-red-400' : 'text-gray-500'}`}

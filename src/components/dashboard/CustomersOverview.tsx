@@ -26,7 +26,7 @@ export default function CustomersOverview({ customers, isLoading }: Props) {
   const sorted = [...customers].sort((a, b) => b.total_purchases - a.total_purchases)
 
   return (
-    <div className="rounded-2xl border border-dash-border bg-dash-surface p-6 h-full">
+    <div className="rounded-2xl border border-dash-border bg-dash-surface p-6 h-full oga-card">
       {/* Header */}
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-2">

@@ -284,7 +284,7 @@ export default function SellScreen() {
             const q = qtyOf(p.id)
             const out = p.track_inventory && p.stock_quantity <= 0
             return (
-              <div key={p.id} className={`relative overflow-hidden rounded-2xl border bg-card transition ${q > 0 ? 'border-blue-500 ring-1 ring-blue-500' : 'border-border'} ${out ? 'opacity-50' : ''}`}>
+              <div key={p.id} className={`relative overflow-hidden rounded-2xl border bg-card transition ${q > 0 ? 'border-blue-500 ring-1 ring-blue-500' : 'border-border'} ${out ? 'opacity-50' : ''} oga-card`}>
                 <button onClick={() => add(p)} disabled={out} className="block w-full text-left active:scale-[.98]" aria-label={`Add ${p.name}, ${naira(p.price)}`}>
                   <div className="aspect-[4/3] w-full bg-muted/40">
                     {p.image_url ? (

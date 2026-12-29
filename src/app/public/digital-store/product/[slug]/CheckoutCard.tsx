@@ -108,7 +108,7 @@ export default function CheckoutCard({ product }: Props) {
 
   return (
     <aside className="lg:sticky lg:top-[92px]">
-      <div className="overflow-hidden rounded-3xl border border-white/8 bg-dash-surface shadow-lg">
+      <div className="overflow-hidden rounded-3xl border border-white/8 bg-dash-surface shadow-lg oga-card">
         {/* Price header */}
         <div className="border-b border-white/8 p-6">
           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-gray-500">
@@ -124,7 +124,7 @@ export default function CheckoutCard({ product }: Props) {
 
         <div className="p-6 space-y-5">
           {/* Fee breakdown */}
-          <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-4 space-y-3 text-sm">
+          <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-4 space-y-3 text-sm oga-card">
             <div className="flex items-center justify-between text-gray-400">
               <span>Product price</span>
               <span className="font-semibold text-white">
@@ -147,7 +147,7 @@ export default function CheckoutCard({ product }: Props) {
 
           {/* Trust badges */}
           <div className="grid grid-cols-3 gap-2.5">
-            <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-3.5 text-center">
+            <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-3.5 text-center oga-card">
               <ShieldCheck className="h-5 w-5 text-primary mx-auto" />
               <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-white">
                 Secure
@@ -155,7 +155,7 @@ export default function CheckoutCard({ product }: Props) {
               <p className="mt-1 text-[10px] leading-4 text-gray-500">Protected checkout</p>
             </div>
 
-            <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-3.5 text-center">
+            <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-3.5 text-center oga-card">
               <BadgeCheck className="h-5 w-5 text-primary mx-auto" />
               <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-white">
                 Trusted
@@ -163,7 +163,7 @@ export default function CheckoutCard({ product }: Props) {
               <p className="mt-1 text-[10px] leading-4 text-gray-500">OgaOS store</p>
             </div>
 
-            <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-3.5 text-center">
+            <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-3.5 text-center oga-card">
               <Wallet className="h-5 w-5 text-primary mx-auto" />
               <p className="mt-2 text-[10px] font-semibold uppercase tracking-wider text-white">
                 Simple
@@ -173,7 +173,7 @@ export default function CheckoutCard({ product }: Props) {
           </div>
 
           {/* Share row — Share + Copy only */}
-          <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-4">
+          <div className="rounded-2xl border border-white/8 bg-white/[0.02] p-4 oga-card">
             <div className="mb-3 flex items-center gap-2">
               <Share2 className="h-3.5 w-3.5 text-primary" />
               <p className="text-[10px] font-semibold uppercase tracking-wider text-gray-400">

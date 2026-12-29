@@ -282,7 +282,7 @@ export default function Composer() {
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <aside aria-label="Email templates" className="space-y-4 rounded-2xl border border-border bg-card p-4 lg:sticky lg:top-4 lg:self-start">
+        <aside aria-label="Email templates" className="space-y-4 rounded-2xl border border-border bg-card p-4 lg:sticky lg:top-4 lg:self-start oga-card">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-semibold">Templates</h2>
             <button type="button" className="text-sm text-blue-500 hover:underline" onClick={startBlank}>
@@ -361,7 +361,7 @@ export default function Composer() {
         </aside>
 
         <div className="min-w-0 space-y-6">
-          <fieldset disabled={busy} className="space-y-5 rounded-2xl border border-border bg-card p-5 disabled:opacity-70">
+          <fieldset disabled={busy} className="space-y-5 rounded-2xl border border-border bg-card p-5 disabled:opacity-70 oga-card">
             {template && (
               <p className="rounded-xl bg-blue-500/10 px-4 py-3 text-sm">
                 Using <strong>{template.name}</strong>. Edit anything below before sending; the template itself changes only if you save it.
@@ -626,7 +626,7 @@ export default function Composer() {
           )}
 
           {preview ? (
-            <section className="space-y-4 rounded-2xl border border-blue-500/60 bg-card p-5">
+            <section className="space-y-4 rounded-2xl border border-blue-500/60 bg-card p-5 oga-card">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-semibold">Ready to send</h2>

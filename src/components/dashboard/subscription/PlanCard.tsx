@@ -65,7 +65,7 @@ export default function PlanCard({
   return (
     <div
       className={cn(
-        'relative flex flex-col rounded-3xl border p-6 bg-white/2 backdrop-blur-xl transition-all',
+        'relative flex flex-col rounded-3xl border p-6 bg-white/2 backdrop-blur-xl transition-all oga-card',
         'border-white/10 hover:border-white/20 hover:bg-white/4',
         popular && 'ring-1 ring-primary/30',
         isCurrent && 'border-primary/40',

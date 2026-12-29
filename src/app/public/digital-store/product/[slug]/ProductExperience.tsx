@@ -497,7 +497,7 @@ export default function ProductExperience({ product }: Props) {
           <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-12">
             <div className="mx-auto shrink-0 lg:mx-0" style={{ width: 260 }}>
               <div
-                className="relative w-full overflow-hidden rounded-2xl border border-white/10 bg-dash-surface shadow-2xl shadow-black/60"
+                className="relative w-full overflow-hidden rounded-2xl border border-white/10 bg-dash-surface shadow-2xl shadow-black/60 oga-card"
                 style={{ aspectRatio: '3/4' }}
               >
                 {product.cover_image_url ? (
@@ -577,7 +577,7 @@ export default function ProductExperience({ product }: Props) {
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-white/8 bg-white/[0.02] p-4">
+              <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-white/8 bg-white/[0.02] p-4 oga-card">
                 {sellerLogo ? (
                   <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-white/10">
                     <img src={sellerLogo} alt={sellerName} className="h-full w-full object-cover" />
@@ -617,7 +617,7 @@ export default function ProductExperience({ product }: Props) {
         <div className="grid gap-8 lg:grid-cols-[1fr_380px] lg:items-start">
           <div className="space-y-5">
             {(hasVideo || hasGallery) && (
-              <div className="overflow-hidden rounded-2xl border border-white/8 bg-dash-surface">
+              <div className="overflow-hidden rounded-2xl border border-white/8 bg-dash-surface oga-card">
                 <div className="flex items-center gap-4 border-b border-white/6 px-5 py-3.5">
                   {hasVideo && (
                     <div className="flex items-center gap-2">
@@ -674,7 +674,7 @@ export default function ProductExperience({ product }: Props) {
               </div>
             )}
 
-            <div className="overflow-hidden rounded-2xl border border-white/8 bg-dash-surface">
+            <div className="overflow-hidden rounded-2xl border border-white/8 bg-dash-surface oga-card">
               <div className="border-b border-white/6 px-5 py-3.5">
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gray-500">
                   Delivery & access
@@ -723,7 +723,7 @@ export default function ProductExperience({ product }: Props) {
                   ].map(({ icon: Icon, label, value }) => (
                     <div
                       key={label}
-                      className="rounded-xl border border-white/8 bg-white/[0.02] p-3.5"
+                      className="rounded-xl border border-white/8 bg-white/[0.02] p-3.5 oga-card"
                     >
                       <div className="mb-1.5 flex items-center gap-1.5 text-gray-500">
                         <Icon className="h-3.5 w-3.5" />
@@ -745,7 +745,7 @@ export default function ProductExperience({ product }: Props) {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-white/8 bg-dash-surface">
+            <div className="overflow-hidden rounded-2xl border border-white/8 bg-dash-surface oga-card">
               <div className="border-b border-white/6 px-5 py-3.5">
                 <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-gray-500">
                   Why buy on OgaOS
@@ -770,7 +770,7 @@ export default function ProductExperience({ product }: Props) {
                     body: 'Every store is tied to a registered and verified business on OgaOS.',
                   },
                 ].map(({ icon: Icon, title, body }) => (
-                  <div key={title} className="rounded-xl border border-white/8 bg-white/[0.02] p-4">
+                  <div key={title} className="rounded-xl border border-white/8 bg-white/[0.02] p-4 oga-card">
                     <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-primary/20 bg-primary/10">
                       <Icon className="h-4 w-4 text-primary" />
                     </div>

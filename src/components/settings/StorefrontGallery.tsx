@@ -123,7 +123,7 @@ export default function StorefrontGallery({ business }: { business: Business }) 
           {gallery.map((url: string, i: number) => (
             <div
               key={url}
-              className="relative group aspect-video rounded-xl overflow-hidden bg-white/5 border border-white/10"
+              className="relative group aspect-video rounded-xl overflow-hidden bg-white/5 border border-white/10 oga-card"
             >
               <img src={url} alt={`Gallery ${i + 1}`} className="w-full h-full object-cover" />
               <button

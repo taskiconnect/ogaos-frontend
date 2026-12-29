@@ -325,9 +325,9 @@ export default function ProductModal({ open, onOpenChange, onSuccess, editing }:
                 Product Image
               </label>
 
-              <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-4">
+              <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-4 oga-card">
                 <div className="flex items-start gap-4">
-                  <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+                  <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/5 oga-card">
                     {previewUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img

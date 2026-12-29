@@ -113,7 +113,7 @@ function Bills() {
       </div>
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((t) => (
-          <article key={t.label} className="rounded-2xl border border-border bg-card p-4">
+          <article key={t.label} className="rounded-2xl border border-border bg-card p-4 oga-card">
             <p className="text-xs text-muted-foreground">{t.label}</p>
             <p className={`mt-2 text-xl font-semibold tracking-tight sm:text-2xl ${t.cls ?? ''}`}>{t.value}</p>
             <p className="mt-1 text-xs text-muted-foreground">{t.hint}</p>

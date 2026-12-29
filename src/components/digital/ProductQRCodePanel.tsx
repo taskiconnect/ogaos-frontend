@@ -407,7 +407,7 @@ export default function ProductQRCodePanel({
           </div>
         )}
 
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 oga-card">
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">
             Public URL
           </p>

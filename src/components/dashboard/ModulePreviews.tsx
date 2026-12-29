@@ -97,7 +97,7 @@ export default function ModulePreviews() {
         <Link
           key={mod.href}
           href={mod.href}
-          className="group relative rounded-2xl border border-dash-border bg-dash-surface p-5 hover:bg-dash-hover transition-all duration-200 overflow-hidden"
+          className="group relative rounded-2xl border border-dash-border bg-dash-surface p-5 hover:bg-dash-hover transition-all duration-200 overflow-hidden oga-card"
         >
           {/* Background glow */}
           <div

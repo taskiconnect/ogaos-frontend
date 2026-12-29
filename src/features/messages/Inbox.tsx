@@ -49,7 +49,7 @@ export default function Inbox() {
           <ArrowLeft className="size-4" />
           Back to messages
         </button>
-        <article className="space-y-5 rounded-2xl border border-border bg-card p-5 sm:p-7">
+        <article className="space-y-5 rounded-2xl border border-border bg-card p-5 sm:p-7 oga-card">
           <header className="space-y-1 border-b border-border pb-4">
             {open.label && (
               <p className="text-xs font-bold uppercase tracking-wider text-blue-500">{open.label}</p>
@@ -102,7 +102,7 @@ export default function Inbox() {
       )}
 
       {messages.length > 0 && (
-        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card oga-card">
           {messages.map((m) => {
             const isUnread = !m.read_at;
             return (

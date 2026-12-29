@@ -103,7 +103,7 @@ function Gate({
   action?: { href: string; label: string }
 }) {
   return (
-    <section className="m-6 mx-auto max-w-2xl rounded-3xl border border-border bg-card p-8 sm:p-12">
+    <section className="m-6 mx-auto max-w-2xl rounded-3xl border border-border bg-card p-8 sm:p-12 oga-card">
       <Icon className="mb-5 size-9 text-blue-400" />
       <p className="text-xs font-semibold uppercase tracking-widest text-blue-400">{eyebrow}</p>
       <h1 className="mt-3 text-3xl font-semibold">{title}</h1>

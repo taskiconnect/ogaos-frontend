@@ -83,7 +83,7 @@ export function CartDrawer({ items, onUpdate, onClose, biz }: Props) {
               items.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center gap-3 rounded-xl border border-white/6 bg-white/3 p-3"
+                  className="flex items-center gap-3 rounded-xl border border-white/6 bg-white/3 p-3 oga-card"
                 >
                   <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-white/5">
                     {item.image ? (

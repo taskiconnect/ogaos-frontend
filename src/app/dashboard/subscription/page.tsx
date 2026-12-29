@@ -64,7 +64,7 @@ export default function SubscriptionPage() {
         </div>
 
         {isLoading || plans.isLoading ? (
-          <div className="flex items-center justify-center rounded-3xl border border-white/10 bg-white/2 p-10">
+          <div className="flex items-center justify-center rounded-3xl border border-white/10 bg-white/2 p-10 oga-card">
             <Loader2 className="h-6 w-6 animate-spin text-primary" />
           </div>
         ) : (

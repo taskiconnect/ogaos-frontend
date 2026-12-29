@@ -51,7 +51,7 @@ function ApplicationRow({
   const st = APP_STATUS_CLS[app.status] ?? APP_STATUS_CLS.new
 
   return (
-    <div className="bg-white/2 border border-white/5 rounded-xl p-4">
+    <div className="bg-white/2 border border-white/5 rounded-xl p-4 oga-card">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-white">

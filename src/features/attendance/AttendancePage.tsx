@@ -142,7 +142,7 @@ function MyDay() {
   const state = !r ? 'out' : r.status !== 'present' ? 'marked' : r.check_out_at ? 'done' : 'in'
 
   return (
-    <section className="rounded-3xl border border-border bg-card p-6">
+    <section className="rounded-3xl border border-border bg-card p-6 oga-card">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-sm text-muted-foreground">{prettyDate(t.date)} · Hours {t.settings.work_start}–{t.settings.work_end}</p>
@@ -543,7 +543,7 @@ function Hours() {
   })
   if (!s) return <div className="h-40 animate-pulse rounded-2xl bg-card" />
   return (
-    <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
+    <section className="space-y-4 rounded-2xl border border-border bg-card p-5 oga-card">
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="text-xs text-muted-foreground">
           Opening time

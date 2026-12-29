@@ -436,7 +436,7 @@ export default function EditDigitalDrawer({
                 <p className="break-all text-xs leading-6 text-gray-300">{productURL}</p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 oga-card">
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">
                   Product Code
                 </p>
@@ -452,9 +452,9 @@ export default function EditDigitalDrawer({
                   Cover Image
                 </p>
 
-                <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-4">
+                <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-4 oga-card">
                   <div className="flex items-start gap-4">
-                    <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/5">
+                    <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-white/5 oga-card">
                       {coverPreviewUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -516,7 +516,7 @@ export default function EditDigitalDrawer({
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 oga-card">
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-500">
                   Downloadable File
                 </p>
@@ -569,7 +569,7 @@ export default function EditDigitalDrawer({
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
-                <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
+                <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3 oga-card">
                   <p className="mb-0.5 text-gray-500">Sales</p>
                   <p className="text-base font-bold text-white">{p.sales_count}</p>
                 </div>
@@ -577,11 +577,11 @@ export default function EditDigitalDrawer({
                   <p className="mb-0.5 text-gray-500">Revenue</p>
                   <p className="font-bold text-emerald-400">{fmtMoney(p.total_revenue)}</p>
                 </div>
-                <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
+                <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3 oga-card">
                   <p className="mb-0.5 text-gray-500">Status</p>
                   <p className="font-bold text-white">{p.is_published ? 'Published' : 'Draft'}</p>
                 </div>
-                <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3">
+                <div className="rounded-xl border border-white/5 bg-white/[0.02] p-3 oga-card">
                   <p className="mb-0.5 text-gray-500">Mode</p>
                   <p className="font-bold text-white line-clamp-1">
                     {fulfillmentMode.replace(/_/g, ' ')}
@@ -795,7 +795,7 @@ export default function EditDigitalDrawer({
                   {gallery.map((url: string, index: number) => (
                     <div
                       key={url}
-                      className="group relative aspect-square overflow-hidden rounded-xl border border-white/10 bg-white/5"
+                      className="group relative aspect-square overflow-hidden rounded-xl border border-white/10 bg-white/5 oga-card"
                     >
                       <img
                         src={url}

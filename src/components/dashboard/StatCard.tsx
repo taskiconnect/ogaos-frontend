@@ -30,7 +30,7 @@ export function StatCard({
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-2xl border border-dash-border bg-dash-surface backdrop-blur-sm p-6',
+        'relative overflow-hidden rounded-2xl border border-dash-border bg-dash-surface backdrop-blur-sm p-6 oga-card',
         'group hover:bg-dash-hover transition-all duration-300',
         className,
       )}

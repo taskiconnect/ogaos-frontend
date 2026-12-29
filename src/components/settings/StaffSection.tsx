@@ -140,7 +140,7 @@ export function AddStaffInline({ onSuccess }: { onSuccess: () => void }) {
   }
 
   return (
-    <div className="bg-white/2 border border-white/10 rounded-xl p-4 space-y-3">
+    <div className="bg-white/2 border border-white/10 rounded-xl p-4 space-y-3 oga-card">
       <p className="text-sm font-semibold text-white">Invite New Staff</p>
 
       <div className="grid grid-cols-2 gap-3">

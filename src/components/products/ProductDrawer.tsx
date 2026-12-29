@@ -76,7 +76,7 @@ export default function ProductDrawer({ product: p, onClose, onSuccess }: Props)
             {/* Image + name */}
             <div className="flex items-start gap-4">
               <div
-                className="relative w-16 h-16 rounded-xl bg-white/5 border border-white/10 overflow-hidden shrink-0 group cursor-pointer"
+                className="relative w-16 h-16 rounded-xl bg-white/5 border border-white/10 overflow-hidden shrink-0 group cursor-pointer oga-card"
                 onClick={() => fileRef.current?.click()}
               >
                 {p.image_url ? (
@@ -131,7 +131,7 @@ export default function ProductDrawer({ product: p, onClose, onSuccess }: Props)
             </div>
 
             {/* Pricing */}
-            <div className="bg-white/[0.02] border border-white/10 rounded-2xl p-4 space-y-3">
+            <div className="bg-white/[0.02] border border-white/10 rounded-2xl p-4 space-y-3 oga-card">
               <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
                 Pricing
               </h4>

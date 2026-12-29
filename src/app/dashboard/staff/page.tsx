@@ -415,7 +415,7 @@ export default function StaffPage() {
           )}
 
           {/* Permissions info */}
-          <div className="bg-white/2 border border-white/10 rounded-2xl p-5 space-y-3">
+          <div className="bg-white/2 border border-white/10 rounded-2xl p-5 space-y-3 oga-card">
             <h3 className="text-sm font-semibold text-white">Staff Permissions</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               {(

@@ -74,8 +74,8 @@
 :root {
   --radius: 0.625rem;
 
-  --background: oklch(0.99 0 0);
-  --foreground: oklch(0.12 0 0);
+  --background: #f3f3f1;
+  --foreground: #0b0c10;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.12 0 0);
   --popover: oklch(1 0 0);
@@ -85,12 +85,12 @@
   --secondary: oklch(0.95 0.02 0);
   --secondary-foreground: oklch(0.12 0 0);
   --muted: oklch(0.93 0.01 0);
-  --muted-foreground: oklch(0.5 0.01 0);
+  --muted-foreground: #6b6f76;
   --accent: oklch(0.44 0.27 264); /* #1C35EA electric blue */
   --accent-foreground: oklch(0.98 0.01 264);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.98 0.01 0);
-  --border: oklch(0.88 0.01 0);
+  --border: #e6e5e1;
   --input: oklch(0.93 0.01 0);
   --ring: oklch(0.44 0.27 264); /* #1C35EA electric blue */
   --chart-1: oklch(0.44 0.27 264); /* #1C35EA electric blue */
@@ -109,12 +109,12 @@
   --sidebar-ring: oklch(0.44 0.27 264); /* #1C35EA electric blue */
 
   /* ── OgaOS surface tokens — light ─────────────────────────────────────────  */
-  --dash-bg: oklch(0.96 0.005 240); /* page background: very light blue-grey */
-  --dash-surface: oklch(1 0 0); /* cards: white */
+  --dash-bg: #f3f3f1; /* page background: warm light grey */
+  --dash-surface: #ffffff; /* cards: white */
   --dash-raised: oklch(0.98 0.005 240); /* modal bg, slightly off-white */
-  --dash-border: oklch(0.88 0.01 240); /* visible but subtle border */
-  --dash-hover: oklch(0.94 0.008 240); /* hover state on list rows */
-  --dash-subtle: oklch(0.93 0.008 240); /* very subtle tinted background */
+  --dash-border: #e6e5e1; /* visible but subtle border */
+  --dash-hover: #f6f6f3; /* hover state on list rows */
+  --dash-subtle: #ecebe7; /* very subtle tinted background */
 }
 
 /* ─── Dark mode ──────────────────────────────────────────────────────────────  */
@@ -229,3 +229,122 @@
   70% { transform: scale(1.08); opacity: 1; }
   100% { transform: scale(1); }
 }
+
+
+/* ─── New look (Dec 2026): light by default, dark on request ───────────────────
+   The dashboard was written for a dark screen, with classes like text-white,
+   border-white/10 and text-gray-400. In light mode we give those colours light-
+   friendly values, so every page switches without rewriting each one. Dark mode
+   keeps Tailwind's own values, so it looks exactly as before. */
+:root:not(.dark) {
+  --color-white: #0b0c10;
+  --color-gray-100: #2b2e33;
+  --color-gray-200: #1f2328;
+  --color-gray-300: #3f434a;
+  --color-gray-400: #575b62;
+  --color-gray-500: #6b6f76;
+  --color-gray-600: #82868d;
+  --color-gray-700: #a3a7ad;
+  --color-gray-800: #e6e5e1;
+  --color-gray-900: #f3f3f1;
+  --color-red-200: #991b1b; --color-red-300: #b91c1c; --color-red-400: #b91c1c;
+  --color-rose-300: #be123c; --color-rose-400: #be123c; --color-pink-400: #be185d;
+  --color-emerald-200: #065f46; --color-emerald-300: #065f46; --color-emerald-400: #047857;
+  --color-green-200: #166534; --color-green-300: #15803d; --color-green-400: #15803d;
+  --color-blue-300: #1e40af; --color-blue-400: #1d4ed8;
+  --color-indigo-300: #3730a3; --color-indigo-400: #4338ca;
+  --color-sky-300: #075985; --color-sky-400: #0369a1;
+  --color-cyan-200: #155e75; --color-cyan-300: #0e7490; --color-cyan-400: #0e7490;
+  --color-teal-300: #115e59; --color-teal-400: #0f766e;
+  --color-yellow-200: #854d0e; --color-yellow-300: #854d0e; --color-yellow-400: #a16207;
+  --color-amber-200: #92400e; --color-amber-300: #92400e; --color-amber-400: #b45309;
+  --color-orange-200: #9a3412; --color-orange-400: #c2410c;
+  --color-purple-300: #6b21a8; --color-purple-400: #7e22ce;
+  --color-violet-200: #5b21b6; --color-violet-300: #6d28d9; --color-violet-400: #6d28d9;
+  --oga-card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 6px 16px rgba(16, 24, 40, 0.05);
+  color-scheme: light;
+}
+
+/* On blue buttons, photos and other coloured panels, keep the dark-screen
+   colours, so white text stays white. */
+:root:not(.dark) :is([class~='bg-primary'], [class~='bg-oga'], [class~='bg-blue-500'], [class~='bg-blue-600'], [class~='bg-blue-700'],
+    [class~='bg-brand-blue'], [class~='bg-[#2563EB]'], [class~='bg-[#2563eb]'], [class~='bg-[#1C35EA]'], [class~='bg-[#1c35ea]'],
+    [class~='bg-emerald-500'], [class~='bg-emerald-600'], [class~='bg-red-500'], [class~='bg-red-600'], [class~='bg-[#25D366]'],
+    [class~='bg-black'], [class*='bg-black/'], [class*='bg-gradient-to'], [class*='from-primary'], [class*='from-blue'], [class*='from-[#'],
+    [style*='linear-gradient'], [class~='bg-[#162BC4]'], [class~='bg-[#1D4ED8]'], [class~='bg-[#20bd5a]'], .oga-on-color) {
+  --color-white: #ffffff;
+  --color-gray-100: #f3f4f6; --color-gray-200: #e5e7eb; --color-gray-300: #d1d5db; --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280; --color-gray-600: #4b5563; --color-gray-700: #374151;
+  --color-blue-300: #93c5fd; --color-blue-400: #60a5fa; --color-emerald-300: #6ee7b7; --color-emerald-400: #34d399;
+  --color-red-300: #fca5a5; --color-red-400: #f87171; --color-yellow-300: #fde047; --color-yellow-400: #facc15;
+}
+
+/* A real white stays white. */
+:root:not(.dark) [class~='bg-white'] { background-color: #ffffff; }
+:root:not(.dark) [class~='text-black'] { color: #0b0c10; }
+
+/* Dark panels become white cards in light mode. */
+:root:not(.dark) :is([class~='bg-[#0f0f14]'], [class~='bg-[#1a1a24]'], [class~='bg-[#0e0e1a]'], [class~='bg-[#111118]'], [class~='bg-[#0c0c12]']) {
+  background-color: #ffffff;
+}
+:root:not(.dark) :is([class~='bg-[#0a0a0f]'], [class~='bg-[#0b1016]'], [class~='bg-[#050505]'], [class~='bg-[#000]'], [class~='bg-[#000000]']) {
+  background-color: #f6f6f3;
+}
+:root:not(.dark) .oga-card {
+  background-color: #ffffff;
+  border-color: #ebeae6;
+  box-shadow: var(--oga-card-shadow);
+}
+
+/* The OgaOS blue-to-green blend for main buttons, the selected option and badges. */
+@utility bg-oga {
+  background-color: #1c35ea;
+  background-image: linear-gradient(135deg, #1c35ea 0%, #1b4fd8 48%, #0b7a5e 100%);
+  color: #ffffff;
+}
+@utility oga-glow {
+  box-shadow: 0 8px 20px -8px rgba(28, 53, 234, 0.6), inset 0 0 0 1px rgba(201, 233, 209, 0.25);
+}
+
+/* Entrances: cards fade up one after another. */
+@keyframes oga-rise {
+  from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+}
+.oga-rise { animation: oga-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .oga-rise { animation: none; }
+}
+
+/* Main buttons get the blend in both themes, on the dashboard and storefront only
+   (.oga-app is set on those pages; the homepage keeps its own look). */
+.oga-app :is(button, a):is([class~='bg-primary'], [class~='bg-blue-600'], [class~='bg-[#2563EB]'], [class~='bg-brand-blue']) {
+  background-image: linear-gradient(135deg, #1c35ea 0%, #1b4fd8 48%, #0b7a5e 100%);
+  box-shadow: 0 8px 20px -10px rgba(28, 53, 234, 0.55);
+}
+.oga-app :is(button, a):is([class~='bg-primary'], [class~='bg-blue-600']):hover:not(:disabled) { filter: brightness(1.07); }
+
+/* Form fields are white in light mode. */
+:root:not(.dark) :is(input, select, textarea)[class*='bg-white/'] { background-color: #ffffff; }
+
+/* Chart colours that follow the theme. */
+:root { --oga-bar: #c7d0fa; --oga-bar-hi: #1c35ea; --oga-line: #0b7a5e; --oga-grid: #e6e5e1; --oga-axis: #6b6f76; }
+.dark { --oga-bar: #1e2b5c; --oga-bar-hi: #4f6bff; --oga-line: #34d399; --oga-grid: rgba(255, 255, 255, 0.08); --oga-axis: #8f9096; }
+
+/* Buttons that carried their own blue gradient use the OgaOS blend too. */
+.oga-app :is(button, a)[style*='linear-gradient'] {
+  background-image: linear-gradient(135deg, #1c35ea 0%, #1b4fd8 48%, #0b7a5e 100%) !important;
+  color: #ffffff;
+}
+
+/* Large panels made from see-through white become white cards in light mode. */
+:root:not(.dark) :is([class*='bg-[rgba(255,255,255'], [class~='rounded-2xl'][class*='bg-white/'], [class~='rounded-3xl'][class*='bg-white/']) {
+  background-color: #ffffff;
+  box-shadow: var(--oga-card-shadow);
+}
+:root:not(.dark) :is([class~='rounded-2xl'], [class~='rounded-3xl'])[class*='border-white/'] { border-color: #ebeae6; }
+
+/* Storefront in light mode: mint banner, light bars, white cards. */
+:root:not(.dark) [class~='bg-[#142850]'] { background-image: linear-gradient(120deg, #e8f5eb 0%, #c9e9d1 60%, #abdfb9 100%); background-color: #c9e9d1; }
+:root:not(.dark) [class*='bg-[#0b1020]'] { background-color: rgba(243, 243, 241, 0.88); }
+:root:not(.dark) :is([class~='bg-[#0e0e18]'], [class~='bg-[#12121c]']) { background-color: #ffffff; }
+:root:not(.dark) :is([class~='bg-[#141420]'], [class~='bg-[#161622]']) { background-color: #f6f6f3; }

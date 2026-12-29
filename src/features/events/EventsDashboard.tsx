@@ -71,7 +71,7 @@ export function EventsListPage() {
       <ul className="grid gap-3 sm:grid-cols-2">
         {(q.data ?? []).map((e) => (
           <li key={e.id}>
-            <Link href={`/dashboard/events/${e.id}`} className="block rounded-2xl border border-border bg-card p-5 transition hover:border-blue-500/60">
+            <Link href={`/dashboard/events/${e.id}`} className="block rounded-2xl border border-border bg-card p-5 transition hover:border-blue-500/60 oga-card">
               <div className="flex items-start justify-between gap-3">
                 <p className="font-semibold leading-snug">{e.title}</p>
                 <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs ${STATUS[e.status].cls}`}>{STATUS[e.status].label}</span>
@@ -292,7 +292,7 @@ export function EventManagePage({ id }: { id: string }) {
         </section>
       )}
       {ev.status === 'published' && (
-        <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+        <section className="space-y-3 rounded-2xl border border-border bg-card p-5 oga-card">
           <p className="text-sm font-medium">Your ticket link</p>
           <div className="flex flex-wrap gap-2">
             <code className="min-w-0 flex-1 truncate rounded-xl bg-muted px-3 py-2.5 text-sm">{link}</code>

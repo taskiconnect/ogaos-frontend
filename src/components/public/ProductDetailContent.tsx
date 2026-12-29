@@ -233,7 +233,7 @@ export function ProductDetailContent({ product, itemKind, biz, slug }: Props) {
 
         {/* Business card */}
         <div className="flex items-center gap-3 rounded-2xl border border-white/6 bg-[#0e0e1a] p-4">
-          <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-white/5">
+          <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-white/5 oga-card">
             {biz.logo_url ? (
               <Image
                 src={biz.logo_url}

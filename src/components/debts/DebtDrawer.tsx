@@ -197,7 +197,7 @@ export default function DebtDrawer({ debt: d, onClose, onPayment }: Props) {
 
         <div className="flex-1 overflow-y-auto p-6 space-y-5 pb-8">
           {/* Amount card with progress */}
-          <div className="bg-white/[0.02] border border-white/10 rounded-2xl p-5 space-y-4">
+          <div className="bg-white/[0.02] border border-white/10 rounded-2xl p-5 space-y-4 oga-card">
             <div className="flex items-center justify-between">
               <span
                 className={cn(

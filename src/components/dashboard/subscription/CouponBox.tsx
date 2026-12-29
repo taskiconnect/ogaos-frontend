@@ -54,7 +54,7 @@ export default function CouponBox({ plan, periodMonths, originalAmount, onValida
   }
 
   return (
-    <div className="rounded-2xl border border-white/8 bg-white/2 p-4 space-y-4">
+    <div className="rounded-2xl border border-white/8 bg-white/2 p-4 space-y-4 oga-card">
       <div className="flex items-center gap-2">
         <TicketPercent className="w-4 h-4 text-primary" />
         <p className="text-sm font-semibold text-white">Have a coupon code?</p>

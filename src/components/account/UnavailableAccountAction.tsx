@@ -3,7 +3,7 @@ import Link from 'next/link'
 export function UnavailableAccountAction({ title }: { title: string }) {
   return (
     <main className="grid min-h-screen place-items-center bg-background p-6 text-foreground">
-      <section className="max-w-md rounded-3xl border border-border bg-card p-8">
+      <section className="max-w-md rounded-3xl border border-border bg-card p-8 oga-card">
         <ShieldCheck className="mb-5 size-10 text-blue-400" />
         <h1 className="text-2xl font-semibold">{title}</h1>
         <p className="mt-4 text-sm leading-6 text-muted-foreground">

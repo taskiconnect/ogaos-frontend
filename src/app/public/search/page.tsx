@@ -246,7 +246,7 @@ function SearchContent() {
         ) : totalCount === 0 ? (
           <>
             {!usedCurrentLocation && (
-              <div className="mx-auto max-w-md rounded-2xl border border-white/8 bg-white/2 p-14 text-center">
+              <div className="mx-auto max-w-md rounded-2xl border border-white/8 bg-white/2 p-14 text-center oga-card">
                 <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/8 bg-white/4">
                   <Sparkles className="h-6 w-6 text-muted-foreground" />
                 </div>

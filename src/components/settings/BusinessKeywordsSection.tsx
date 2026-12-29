@@ -333,7 +333,7 @@ export default function BusinessKeywordsSection() {
         </div>
 
         {/* Keywords box */}
-        <div className="rounded-2xl border border-white/8 bg-white/2 p-4 min-h-25">
+        <div className="rounded-2xl border border-white/8 bg-white/2 p-4 min-h-25 oga-card">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">
               Added Keywords

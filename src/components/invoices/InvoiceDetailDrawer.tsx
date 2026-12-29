@@ -129,7 +129,7 @@ export default function InvoiceDetailDrawer({
         </div>
 
         <div className="flex-1 space-y-6 p-6">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-5 oga-card">
             <div className="mb-4 flex items-center justify-between">
               <span
                 className={cn(

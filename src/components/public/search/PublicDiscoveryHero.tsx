@@ -172,7 +172,7 @@ export default function PublicDiscoveryHero({
 
           {/* Search form */}
           <form onSubmit={onSubmit}>
-            <div className="rounded-2xl border border-white/8 bg-white/2 p-1.5">
+            <div className="rounded-2xl border border-white/8 bg-white/2 p-1.5 oga-card">
               <div className="grid grid-cols-1 gap-1.5 lg:grid-cols-[1fr_190px_190px_auto]">
                 {/* Query */}
                 <div className="flex items-center gap-3 rounded-xl bg-dash-bg border border-dash-border px-4 py-3 focus-within:ring-2 focus-within:ring-primary/30 transition-all">

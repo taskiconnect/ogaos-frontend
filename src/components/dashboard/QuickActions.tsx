@@ -86,7 +86,7 @@ const LINK_ACTIONS = [
 
 export default function QuickActions({ onAddCustomer }: Props) {
   return (
-    <div className="rounded-2xl border border-dash-border bg-dash-surface p-6 h-full">
+    <div className="rounded-2xl border border-dash-border bg-dash-surface p-6 h-full oga-card">
       <h3 className="font-semibold text-foreground text-sm mb-5">Quick Actions</h3>
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-3">
         {/* Add Customer — opens modal */}
