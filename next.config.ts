@@ -8,6 +8,15 @@ const nextConfig: NextConfig = {
       { source: "/careers/:path*", destination: "/recruit/:path*", permanent: true },
     ];
   },
+  // Keep private areas out of search results.
+  async headers() {
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }];
+    return [
+      { source: "/admin", headers: noindex },
+      { source: "/admin/:path*", headers: noindex },
+      { source: "/dashboard/:path*", headers: noindex },
+    ];
+  },
   images: {
     remotePatterns: [
       {

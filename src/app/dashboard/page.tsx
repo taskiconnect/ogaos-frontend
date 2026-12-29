@@ -262,7 +262,7 @@ export default function DashboardPage() {
             {loading ? (
               <div className="h-full animate-pulse rounded-xl bg-white/5" />
             ) : (
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1} initialDimension={{ width: 320, height: 200 }}>
                 <ComposedChart data={chart} margin={{ top: 10, right: 4, left: -8, bottom: 0 }}>
                   <CartesianGrid vertical={false} stroke="var(--oga-grid)" strokeDasharray="3 5" />
                   <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: 'var(--oga-axis)', fontSize: 11 }} interval="preserveStartEnd" minTickGap={18} />

@@ -8,8 +8,8 @@ import AuthProvider from './AuthProvider'
 import { ReferralCapture } from '@/features/affiliate/ReferralCapture'
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(getQueryClient)
-  // The dashboard and the public storefront follow the person's choice and start
-  // on light. Every other page (homepage, sign in, admin) stays dark as before.
+  // The dashboard and the public storefront start dark and follow the person's
+  // choice once they switch. Every other page (homepage, sign in, admin) stays dark.
   const pathname = usePathname() || '/'
   const themed = pathname.startsWith('/dashboard') || pathname.startsWith('/public/')
   useEffect(() => {
@@ -19,7 +19,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={client}>
       <ThemeProvider
         attribute="class"
-        defaultTheme="light"
+        defaultTheme="dark"
         forcedTheme={themed ? undefined : 'dark'}
         storageKey="ogaos-theme"
         enableSystem={false}

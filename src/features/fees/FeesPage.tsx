@@ -293,8 +293,8 @@ function BillDialog({ id, onClose }: { id: string; onClose: () => void }) {
             )}
             <section className="space-y-2">
               <p className="text-xs font-medium text-muted-foreground">Payments</p>
-              {!q.data?.payments.length && <p className="text-sm text-muted-foreground">No payments yet.</p>}
-              {q.data?.payments.map((p) => (
+              {!(q.data?.payments ?? []).length && <p className="text-sm text-muted-foreground">No payments yet.</p>}
+              {(q.data?.payments ?? []).map((p) => (
                 <div key={p.id} className={`flex items-center justify-between gap-2 rounded-lg p-2.5 text-xs ${p.amount < 0 ? 'bg-red-500/5' : 'bg-muted/50'}`}>
                   <div>
                     <p className={`font-semibold tabular-nums ${p.reversed ? 'line-through opacity-60' : ''}`}>
@@ -526,10 +526,10 @@ function AgreementDialog({ agreement, onClose }: { agreement?: FeeAgreement; onC
             </button>
           </div>
         )}
-        {editing && detail.data && detail.data.bills.length > 0 && (
+        {editing && detail.data && (detail.data.bills ?? []).length > 0 && (
           <section className="space-y-1.5 border-t border-border pt-3">
             <p className="text-xs font-medium text-muted-foreground">Bills</p>
-            {detail.data.bills.slice(0, 12).map((b) => (
+            {(detail.data.bills ?? []).slice(0, 12).map((b) => (
               <div key={b.id} className="flex items-center justify-between text-xs">
                 <span>{monthLabel(b.period)}</span>
                 <span className="tabular-nums">

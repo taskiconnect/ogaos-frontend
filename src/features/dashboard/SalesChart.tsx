@@ -185,7 +185,7 @@ export function SalesChart({ sales, loading, error }: { sales: Sale[]; loading: 
             </div>
           </div>
         ) : (
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1} initialDimension={{ width: 320, height: 200 }}>
             {mode === 'daily' ? (
               <BarChart data={series} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barCategoryGap="18%">
                 <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="4 4" />

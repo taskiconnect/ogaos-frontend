@@ -169,7 +169,7 @@ export default function MonthlyReportPage() {
           </div>
         </div>
         <div className="mt-4 h-[260px]">
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1} initialDimension={{ width: 320, height: 200 }}>
             <ComposedChart data={chart} margin={{ top: 8, right: 4, left: -8, bottom: 0 }} onClick={(e) => { const m = (e as { activePayload?: { payload: { m: number; future: boolean } }[] })?.activePayload?.[0]?.payload; if (m && !m.future) setMonth(m.m) }}>
               <CartesianGrid vertical={false} stroke="var(--oga-grid)" strokeDasharray="3 5" />
               <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fill: 'var(--oga-axis)', fontSize: 11 }} />

@@ -10,6 +10,7 @@ import type {
   PublicOrderFulfillmentResponse,
   SearchPublicBusinessesParams,
 } from '@/types/public'
+import { siteFetch } from './site-key'
 
 const API_BASE =
   typeof window !== 'undefined'
@@ -29,7 +30,7 @@ async function parseJson<T>(res: Response): Promise<T | null> {
 }
 
 export async function getPublicBusinessFull(slug: string): Promise<PublicBusinessPage> {
-  const res = await fetch(`${API_BASE}/public/business/${slug}/full`, {
+  const res = await siteFetch(`${API_BASE}/public/business/${slug}/full`, {
     method: 'GET',
     next: { revalidate: 60 },
   })
@@ -78,7 +79,7 @@ export async function searchPublicBusinesses(
     searchParams.toString() ? `?${searchParams.toString()}` : ''
   }`
 
-  const res = await fetch(url, {
+  const res = await siteFetch(url, {
     method: 'GET',
     cache: 'no-store',
   })
@@ -103,7 +104,7 @@ export async function searchPublicBusinesses(
 }
 
 export async function getPublicDigitalStore(slug: string): Promise<PublicDigitalStoreResponse> {
-  const res = await fetch(`${API_BASE}/public/digital-store/${slug}`, {
+  const res = await siteFetch(`${API_BASE}/public/digital-store/${slug}`, {
     method: 'GET',
     next: { revalidate: 60 },
   })
@@ -128,7 +129,7 @@ export async function getPublicDigitalStore(slug: string): Promise<PublicDigital
 }
 
 export async function getPublicDigitalProduct(slug: string): Promise<PublicDigitalProductResponse> {
-  const res = await fetch(`${API_BASE}/public/digital-store/product/${slug}`, {
+  const res = await siteFetch(`${API_BASE}/public/digital-store/product/${slug}`, {
     method: 'GET',
     next: { revalidate: 60 },
   })
@@ -156,7 +157,7 @@ export async function initializeDigitalCheckout(
   productId: string,
   payload: InitializeDigitalCheckoutRequest,
 ): Promise<InitializeDigitalCheckoutResponse> {
-  const res = await fetch(`${API_BASE}/public/digital-store/${productId}/initialize-payment`, {
+  const res = await siteFetch(`${API_BASE}/public/digital-store/${productId}/initialize-payment`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -180,7 +181,7 @@ export async function getOrderFulfillment(
 ): Promise<PublicOrderFulfillmentResponse> {
   const qs = new URLSearchParams({ token })
 
-  const res = await fetch(
+  const res = await siteFetch(
     `${API_BASE}/public/digital-orders/${orderId}/fulfillment?${qs.toString()}`,
     {
       method: 'GET',

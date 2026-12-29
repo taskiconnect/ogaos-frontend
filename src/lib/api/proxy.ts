@@ -34,8 +34,11 @@ function visitorIP(req: NextRequest): string | undefined {
 
 function signVisitorIP(req: NextRequest, headers: Headers) {
   const secret = process.env.PROXY_SHARED_SECRET;
+  if (!secret || secret.length < 32) return;
+  // The site key marks every call as coming from the website's server.
+  headers.set("x-oga-site", secret);
   const ip = visitorIP(req);
-  if (!secret || secret.length < 32 || !ip) return;
+  if (!ip) return;
   const stamp = Math.floor(Date.now() / 1000).toString();
   const signature = createHmac("sha256", secret).update(`${stamp}\n${ip}`).digest("hex");
   headers.set("x-oga-client-ip", ip);

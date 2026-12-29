@@ -124,7 +124,7 @@ export function ReportView({ data }: { data: ReportData }) {
 
       <Card title="Sales by day">
         <div className="h-56">
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1} initialDimension={{ width: 320, height: 200 }}>
             <BarChart data={chart} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
               <CartesianGrid vertical={false} stroke="currentColor" strokeOpacity={0.08} />
               <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={11} interval={data.period.type === 'monthly' ? 2 : 0} />

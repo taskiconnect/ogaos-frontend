@@ -2,8 +2,10 @@ import api from './client'
 
 export interface AttendanceRecord {
   id: string
-  user_id: string
+  person_id: string
+  user_id: string | null
   staff_name: string
+  recorded_by_name: string
   store_id: string | null
   store_name: string | null
   work_date: string
@@ -19,7 +21,7 @@ export interface AttendanceRecord {
   late: boolean
   left_early: boolean
   notes: string | null
-  source: 'self' | 'owner'
+  source: 'self' | 'owner' | 'register'
   amended: boolean
   version: number
   created_at: string
@@ -34,9 +36,12 @@ export interface AttendanceSettings {
 }
 
 export interface TeamMember {
-  user_id: string
+  person_id: string
+  user_id: string | null
   name: string
-  role: string
+  role: string // 'owner', 'staff', or '' for people without an OgaOS login
+  job_title: string | null
+  has_pin: boolean
   record: AttendanceRecord | null
 }
 
@@ -49,7 +54,8 @@ export interface AttendanceToday {
 }
 
 export interface AttendanceSummaryRow {
-  user_id: string
+  person_id: string
+  user_id: string | null
   name: string
   present: number
   late: number
@@ -77,7 +83,7 @@ export const checkIn = async (body: { store_id?: string; notes?: string }) =>
   (await api.post<Envelope<AttendanceRecord>>('/attendance/check-in', body)).data
 export const checkOut = async (body: { notes?: string }) =>
   (await api.post<Envelope<AttendanceRecord>>('/attendance/check-out', body)).data
-export const listRecords = async (params: { from: string; to: string; user_id?: string; store_id?: string }) =>
+export const listRecords = async (params: { from: string; to: string; person_id?: string; store_id?: string }) =>
   (await api.get<Envelope<AttendanceRecord[]>>('/attendance/records', { params })).data.data ?? []
 export const getSummary = async (params: { from: string; to: string }) =>
   (await api.get<Envelope<{ from: string; to: string; staff: AttendanceSummaryRow[] }>>('/attendance/summary', { params })).data.data
@@ -93,12 +99,61 @@ export interface RecordInput {
   notes?: string
   reason: string
 }
-export const createRecord = async (body: RecordInput & { user_id: string; work_date: string }) =>
+export const createRecord = async (body: RecordInput & { person_id: string; work_date: string }) =>
   (await api.post<Envelope<AttendanceRecord>>('/attendance/records', body)).data
 export const amendRecord = async (id: string, body: RecordInput & { version: number }) =>
   (await api.patch<Envelope<AttendanceRecord>>(`/attendance/records/${id}`, body)).data
 export const listAmendments = async (id: string) =>
   (await api.get<Envelope<Amendment[]>>(`/attendance/records/${id}/amendments`)).data.data ?? []
+
+// ── Shared register ──────────────────────────────────────────────────────
+
+export interface RegisterToday {
+  date: string
+  now: string
+  work_day: boolean
+  settings: AttendanceSettings
+  pin_required: boolean
+  team: TeamMember[]
+}
+export interface RegisterSettings {
+  mode: 'everyone' | 'chosen'
+  user_ids: string[]
+  pin_required: boolean
+}
+export interface AttendancePerson {
+  id: string
+  user_id: string | null
+  name: string
+  phone: string | null
+  job_title: string | null
+  role: string
+  has_login: boolean
+  has_pin: boolean
+  is_active: boolean
+  created_at: string
+}
+export const getRegister = async () => (await api.get<Envelope<RegisterToday>>('/attendance/register')).data.data
+export const registerClockIn = async (personId: string, body: { pin?: string; notes?: string }) =>
+  (await api.post<Envelope<AttendanceRecord>>(`/attendance/register/${personId}/clock-in`, body)).data
+export const registerClockOut = async (personId: string, body: { pin?: string; notes?: string }) =>
+  (await api.post<Envelope<AttendanceRecord>>(`/attendance/register/${personId}/clock-out`, body)).data
+export const getRegisterSettings = async () => (await api.get<Envelope<RegisterSettings>>('/attendance/register/settings')).data.data
+export const saveRegisterSettings = async (s: RegisterSettings) =>
+  (await api.put<Envelope<RegisterSettings>>('/attendance/register/settings', s)).data
+export const listPeople = async () => (await api.get<Envelope<AttendancePerson[]>>('/attendance/people')).data.data ?? []
+export const addPerson = async (body: { name: string; phone?: string; job_title?: string }) =>
+  (await api.post<Envelope<AttendancePerson>>('/attendance/people', body)).data
+export const updatePerson = async (id: string, body: { name?: string; phone?: string; job_title?: string; is_active?: boolean }) =>
+  (await api.patch<Envelope<AttendancePerson>>(`/attendance/people/${id}`, body)).data
+export const setPersonPin = async (id: string, pin: string) =>
+  (await api.put<Envelope<AttendancePerson>>(`/attendance/people/${id}/pin`, { pin })).data
+
+export const SOURCE_LABEL: Record<AttendanceRecord['source'], string> = {
+  self: 'Checked in on their own phone',
+  owner: 'Added by the owner',
+  register: 'Clocked on the shared register',
+}
 
 export const STATUS_LABEL: Record<AttendanceRecord['status'], string> = {
   present: 'Present',

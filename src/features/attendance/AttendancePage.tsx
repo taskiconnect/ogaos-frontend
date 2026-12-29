@@ -13,6 +13,8 @@ import {
   listAmendments,
   listRecords,
   saveSettings,
+  getRegister,
+  SOURCE_LABEL,
   STATUS_LABEL,
   type AttendanceRecord,
   type AttendanceSettings,
@@ -26,6 +28,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { History, Loader2, LogIn, LogOut, Pencil, Plus } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
+import { SharedRegister } from './SharedRegister'
+import { StaffList } from './StaffList'
 
 const input = 'h-11 w-full rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-blue-500'
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -63,29 +67,43 @@ export function StatusChip({ r }: { r: AttendanceRecord | null }) {
   )
 }
 
+type Tab = 'mine' | 'shared' | 'today' | 'records' | 'summary' | 'staff' | 'hours'
+
 export default function AttendancePage() {
   const owner = useAuthStore((s) => s.user?.role) === 'owner'
-  const [tab, setTab] = useState<'today' | 'register' | 'summary' | 'hours'>('today')
+  const [tab, setTab] = useState<Tab>(owner ? 'shared' : 'mine')
+  // Staff see the shared register only if the owner allows them.
+  const access = useQuery({ queryKey: ['attendance', 'register'], queryFn: getRegister, retry: false, enabled: !owner })
+  const staffShared = !owner && access.isSuccess
+  const tabs: (readonly [Tab, string])[] = owner
+    ? [
+        ['shared', 'Shared register'],
+        ['today', 'Team today'],
+        ['records', 'Records'],
+        ['summary', 'Summary'],
+        ['staff', 'Staff list'],
+        ['hours', 'Hours'],
+        ['mine', 'My check-in'],
+      ]
+    : staffShared
+      ? [
+          ['mine', 'My attendance'],
+          ['shared', 'Shared register'],
+        ]
+      : []
   return (
     <main className="mx-auto max-w-5xl space-y-6 p-5 pb-24 sm:p-8">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Attendance</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {owner ? 'Check in yourself and see who is at work.' : 'Check in when you arrive and check out when you leave.'}
+          {owner
+            ? 'Clock everyone in from one shared phone or laptop, and see who is at work.'
+            : 'Check in when you arrive and check out when you leave.'}
         </p>
       </header>
-      <MyDay />
-      {owner && (
-        <>
+      {tabs.length > 0 && (
           <nav className="flex gap-1 overflow-x-auto rounded-xl bg-muted/50 p-1 text-sm" aria-label="Attendance views">
-            {(
-              [
-                ['today', 'Team today'],
-                ['register', 'Register'],
-                ['summary', 'Summary'],
-                ['hours', 'Hours'],
-              ] as const
-            ).map(([k, label]) => (
+            {tabs.map(([k, label]) => (
               <button
                 key={k}
                 onClick={() => setTab(k)}
@@ -96,13 +114,15 @@ export default function AttendancePage() {
               </button>
             ))}
           </nav>
-          {tab === 'today' && <TeamToday />}
-          {tab === 'register' && <Register />}
-          {tab === 'summary' && <Summary />}
-          {tab === 'hours' && <Hours />}
-        </>
       )}
-      {!owner && <MyHistory />}
+      {tab === 'mine' && <MyDay />}
+      {tab === 'mine' && !owner && <MyHistory />}
+      {tab === 'shared' && (owner || staffShared) && <SharedRegister owner={owner} />}
+      {owner && tab === 'today' && <TeamToday />}
+      {owner && tab === 'records' && <Register />}
+      {owner && tab === 'summary' && <Summary />}
+      {owner && tab === 'staff' && <StaffList />}
+      {owner && tab === 'hours' && <Hours />}
     </main>
   )
 }
@@ -252,7 +272,7 @@ function RecordsTable({ rows, loading, showName, onEdit }: { rows: AttendanceRec
   )
 }
 
-type Editing = { record: AttendanceRecord } | { member: { user_id: string; name: string }; date: string }
+type Editing = { record: AttendanceRecord } | { member: { person_id: string; name: string }; date: string }
 
 function TeamToday() {
   const q = useQuery({ queryKey: ['attendance', 'today'], queryFn: getToday })
@@ -278,10 +298,10 @@ function TeamToday() {
       {q.isLoading && <p className="p-6 text-sm text-muted-foreground">Loading…</p>}
       <ul>
         {team.map((m) => (
-          <li key={m.user_id} className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 first:border-t-0">
+          <li key={m.person_id} className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 first:border-t-0">
             <div>
               <p className="font-medium">{m.name}</p>
-              <p className="text-xs capitalize text-muted-foreground">{m.role}</p>
+              <p className="text-xs capitalize text-muted-foreground">{m.job_title || m.role || 'Staff (no app)'}</p>
             </div>
             <div className="flex items-center gap-3">
               <StatusChip r={m.record} />
@@ -305,11 +325,11 @@ function Register() {
   const today = lagosDay()
   const [from, setFrom] = useState(addDays(today, -6))
   const [to, setTo] = useState(today)
-  const [userId, setUserId] = useState('')
+  const [personId, setPersonId] = useState('')
   const team = useQuery({ queryKey: ['attendance', 'today'], queryFn: getToday })
   const q = useQuery({
-    queryKey: ['attendance', 'records', from, to, userId],
-    queryFn: () => listRecords({ from, to, user_id: userId || undefined }),
+    queryKey: ['attendance', 'records', from, to, personId],
+    queryFn: () => listRecords({ from, to, person_id: personId || undefined }),
   })
   const [editing, setEditing] = useState<Editing | null>(null)
   const [adding, setAdding] = useState(false)
@@ -326,10 +346,10 @@ function Register() {
         </label>
         <label className="min-w-40 flex-1 text-xs text-muted-foreground">
           Staff
-          <select className={input} value={userId} onChange={(e) => setUserId(e.target.value)}>
+          <select className={input} value={personId} onChange={(e) => setPersonId(e.target.value)}>
             <option value="">Everyone</option>
             {(team.data?.team ?? []).map((m) => (
-              <option key={m.user_id} value={m.user_id}>
+              <option key={m.person_id} value={m.person_id}>
                 {m.name}
               </option>
             ))}
@@ -352,8 +372,8 @@ function Register() {
   )
 }
 
-function PickMember({ team, onPick, onClose }: { team: TeamMember[]; onPick: (m: { user_id: string; name: string }, date: string) => void; onClose: () => void }) {
-  const [user, setUser] = useState(team[0]?.user_id ?? '')
+function PickMember({ team, onPick, onClose }: { team: TeamMember[]; onPick: (m: { person_id: string; name: string }, date: string) => void; onClose: () => void }) {
+  const [user, setUser] = useState(team[0]?.person_id ?? '')
   const [date, setDate] = useState(lagosDay())
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -362,7 +382,7 @@ function PickMember({ team, onPick, onClose }: { team: TeamMember[]; onPick: (m:
         <DialogDescription>For a day someone forgot to check in, or was absent or on leave.</DialogDescription>
         <select className={input} value={user} onChange={(e) => setUser(e.target.value)}>
           {team.map((m) => (
-            <option key={m.user_id} value={m.user_id}>
+            <option key={m.person_id} value={m.person_id}>
               {m.name}
             </option>
           ))}
@@ -370,7 +390,7 @@ function PickMember({ team, onPick, onClose }: { team: TeamMember[]; onPick: (m:
         <input type="date" className={input} value={date} max={lagosDay()} onChange={(e) => setDate(e.target.value)} />
         <button
           disabled={!user || !date}
-          onClick={() => onPick({ user_id: user, name: team.find((m) => m.user_id === user)?.name ?? '' }, date)}
+          onClick={() => onPick({ person_id: user, name: team.find((m) => m.person_id === user)?.name ?? '' }, date)}
           className="h-11 rounded-xl bg-blue-600 font-semibold text-white disabled:opacity-40"
         >
           Continue
@@ -401,7 +421,7 @@ function RecordDialog({ editing, onClose }: { editing: Editing; onClose: () => v
       const body = { status, check_in_at: checkInAt, check_out_at: checkOutAt, notes, reason }
       return rec
         ? amendRecord(rec.id, { ...body, clear_check_out: present && !outTime, version: rec.version })
-        : createRecord({ ...body, user_id: (editing as { member: { user_id: string } }).member.user_id, work_date: day })
+        : createRecord({ ...body, person_id: (editing as { member: { person_id: string } }).member.person_id, work_date: day })
     },
     onSuccess: (res) => {
       toast.success(res.message ?? 'Saved.')
@@ -455,7 +475,8 @@ function RecordDialog({ editing, onClose }: { editing: Editing; onClose: () => v
               <History className="size-3.5" /> History
             </p>
             <p className="text-xs text-muted-foreground">
-              {rec.source === 'self' ? 'Checked in by the staff member' : 'Recorded by the owner'} on {new Date(rec.created_at).toLocaleString('en-NG', { timeZone: 'Africa/Lagos' })}
+              {SOURCE_LABEL[rec.source]}
+              {rec.recorded_by_name && rec.source !== 'self' ? ` by ${rec.recorded_by_name}` : ''} on {new Date(rec.created_at).toLocaleString('en-NG', { timeZone: 'Africa/Lagos' })}
             </p>
             {(history.data ?? []).map((a) => (
               <div key={a.id} className="rounded-lg bg-muted/50 p-2.5 text-xs">
@@ -505,7 +526,7 @@ function Summary() {
           </thead>
           <tbody>
             {(q.data?.staff ?? []).map((s) => (
-              <tr key={s.user_id} className="border-t border-border tabular-nums">
+              <tr key={s.person_id} className="border-t border-border tabular-nums">
                 <td className="whitespace-nowrap px-5 py-3 font-medium">{s.name}</td>
                 <td className="px-5 py-3">{s.present}</td>
                 <td className="px-5 py-3">
