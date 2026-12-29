@@ -1,3 +1,5 @@
+import { createHmac } from "node:crypto";
+import { isIP } from "node:net";
 import { NextRequest, NextResponse } from "next/server";
 type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 export function backendBase() {
@@ -12,6 +14,35 @@ export function frontendCookie(cookie: string) {
     .replace(/Path=\/api\/v1\/admin(?=;|$)/gi, "Path=/api/admin")
     .replace(/Path=\/api\/v1\/affiliate(?=;|$)/gi, "Path=/api/affiliate");
 }
+/**
+ * The visitor's IP as seen by this website's host. The backend can't see it
+ * (every request it gets comes from this server), so it is passed along,
+ * signed with PROXY_SHARED_SECRET so nobody else can forge it. The backend
+ * uses it for sign-in lockouts and rate limits.
+ */
+function visitorIP(req: NextRequest): string | undefined {
+  const candidates = [
+    req.headers.get("x-real-ip"),
+    req.headers.get("x-forwarded-for")?.split(",")[0],
+  ];
+  for (const raw of candidates) {
+    const ip = raw?.trim();
+    if (ip && isIP(ip)) return ip;
+  }
+  return undefined;
+}
+
+function signVisitorIP(req: NextRequest, headers: Headers) {
+  const secret = process.env.PROXY_SHARED_SECRET;
+  const ip = visitorIP(req);
+  if (!secret || secret.length < 32 || !ip) return;
+  const stamp = Math.floor(Date.now() / 1000).toString();
+  const signature = createHmac("sha256", secret).update(`${stamp}\n${ip}`).digest("hex");
+  headers.set("x-oga-client-ip", ip);
+  headers.set("x-oga-client-time", stamp);
+  headers.set("x-oga-client-signature", signature);
+}
+
 export async function proxyRequest(
   req: NextRequest,
   path: string,
@@ -43,6 +74,7 @@ export async function proxyRequest(
       const value = req.headers.get(name);
       if (value) headers.set(name, value);
     }
+    signVisitorIP(req, headers);
     let body: BodyInit | undefined;
     if (method !== "GET") {
       if (Number(req.headers.get("content-length") ?? 0) > 30 * 1024 * 1024)

@@ -5,6 +5,8 @@ export interface AdminBusinessOwner {
   name: string
   email: string
   phone_number: string
+  /** How many businesses this person owns. Above 1 only for sign-ups made before "one email, one business". */
+  business_count?: number
 }
 
 export interface AdminBusinessStaff {

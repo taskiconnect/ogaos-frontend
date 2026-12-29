@@ -4,6 +4,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
+import { formatWait, useWaitCountdown, waitSecondsFrom } from '@/lib/use-wait-countdown'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -62,8 +63,11 @@ export default function AdminLoginForm() {
 
   // ── Step 1: email + password ──────────────────────────────────────────────
 
+  const wait = useWaitCountdown()
+
   const loginMutation = useMutation({
     mutationFn: adminLogin,
+    retry: false,
     onSuccess: (res) => {
       if (res.data?.otp_required) {
         setTempToken(res.data.temp_token)
@@ -72,6 +76,8 @@ export default function AdminLoginForm() {
       }
     },
     onError: (err: any) => {
+      const seconds = waitSecondsFrom(err)
+      if (seconds) wait.start(seconds)
       const message = err?.response?.data?.message || err?.message || 'Login failed'
       toast.error(message)
     },
@@ -292,9 +298,15 @@ export default function AdminLoginForm() {
             )}
           </div>
 
+          {wait.remaining > 0 && (
+            <div role="status" className="rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-blue-100">
+              Too many attempts. Try again in <strong>{formatWait(wait.remaining)}</strong>.
+            </div>
+          )}
+
           <Button
             type="submit"
-            disabled={loginMutation.isPending}
+            disabled={loginMutation.isPending || wait.remaining > 0}
             className="w-full h-11 font-semibold rounded-lg text-white transition-all hover:opacity-90 active:scale-[0.99]"
             style={{
               background:

@@ -221,6 +221,14 @@ export default function AdminBusinessesPage() {
                         {b.is_verified && (
                           <BadgeCheck className="w-3.5 h-3.5 text-primary shrink-0" />
                         )}
+                        {(b.owner?.business_count ?? 0) > 1 && (
+                          <span
+                            title="This owner signed up more than one business with the same email, before one email was limited to one business."
+                            className="shrink-0 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-blue-200"
+                          >
+                            Same owner · {b.owner?.business_count} businesses
+                          </span>
+                        )}
                       </div>
                       <p className="text-xs text-gray-500 truncate">
                         {b.owner ? `${b.owner.name} · ${b.owner.email}` : 'No owner on record'}

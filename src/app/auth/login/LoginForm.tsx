@@ -7,6 +7,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import { readNext } from '@/lib/safe-next'
+import { formatWait, useWaitCountdown, waitSecondsFrom } from '@/lib/use-wait-countdown'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -71,6 +72,8 @@ export default function LoginForm() {
     if (signedIn && next) router.replace(next)
   }, [signedIn, router])
 
+  const wait = useWaitCountdown()
+
   const form = useForm<LoginFormInput>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -103,7 +106,8 @@ export default function LoginForm() {
       }
     },
     onError: (err: any) => {
-      console.error('[LOGIN ERROR]', err)
+      const seconds = waitSecondsFrom(err)
+      if (seconds) wait.start(seconds)
       const message =
         err?.response?.data?.message ||
         err?.response?.data?.error ||
@@ -111,7 +115,8 @@ export default function LoginForm() {
         'Login failed. Check your credentials or network.'
       toast.error(message)
     },
-    retry: 1,
+    // Never resend a sign-in by itself: each try counts towards the lockout.
+    retry: false,
   })
 
   const onSubmit = (data: LoginFormInput) => {
@@ -208,9 +213,16 @@ export default function LoginForm() {
           )}
         </div>
 
+        {wait.remaining > 0 && (
+          <div role="status" className="rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-blue-100">
+            Too many attempts. You can try again in <strong>{formatWait(wait.remaining)}</strong>, or{' '}
+            <Link href="/auth/forgot-password" className="underline">reset your password</Link> to sign in now.
+          </div>
+        )}
+
         <Button
           type="submit"
-          disabled={mutation.isPending}
+          disabled={mutation.isPending || wait.remaining > 0}
           className="w-full h-11 font-semibold rounded-lg text-white transition-all hover:opacity-90 active:scale-[0.99]"
           style={{
             background:
