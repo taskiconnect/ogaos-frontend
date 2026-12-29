@@ -9,6 +9,8 @@ import { StickyNav } from '@/components/public/StickyNav'
 
 import { getPublicBusinessFull } from '@/lib/api/public'
 import { parseGallery, slugAccent } from '@/types/public'
+import { safeJsonLd } from '@/lib/safe-json-ld'
+import { safeHttpUrl } from '@/lib/safe-url'
 
 export const revalidate = 60
 
@@ -117,7 +119,7 @@ export default async function PublicBusinessPage({
       addressRegion: biz.state || undefined,
       addressCountry: biz.country || 'NG',
     },
-    ...(biz.website_url ? { sameAs: [biz.website_url] } : {}),
+    ...(safeHttpUrl(biz.website_url) ? { sameAs: [safeHttpUrl(biz.website_url)] } : {}),
   }
 
   return (
@@ -125,7 +127,7 @@ export default async function PublicBusinessPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(localBusinessSchema),
+          __html: safeJsonLd(localBusinessSchema),
         }}
       />
 

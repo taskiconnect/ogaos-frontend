@@ -23,6 +23,7 @@ import {
 import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
+import { safeHttpUrl } from '@/lib/safe-url'
 
 const TYPE_COLORS: Record<string, string> = {
   download: 'border-blue-500/20 bg-blue-500/15 text-blue-400',
@@ -284,11 +285,9 @@ export function ProductDetailContent({ product, itemKind, biz, slug }: Props) {
             Share enquiry on WhatsApp
           </button>
 
-          {biz.website_url && (
+          {safeHttpUrl(biz.website_url) && (
             <a
-              href={
-                biz.website_url.startsWith('http') ? biz.website_url : `https://${biz.website_url}`
-              }
+              href={safeHttpUrl(biz.website_url)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 rounded-xl border border-dash-border bg-dash-surface px-5 py-3.5 text-sm font-bold text-foreground transition-colors hover:bg-dash-hover"

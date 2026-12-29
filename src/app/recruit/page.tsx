@@ -6,6 +6,7 @@ import { LandingHeader } from '@/components/shared/LandingHeader'
 import { Button } from '@/components/ui/button'
 import { getPublicJobsSSR } from '@/lib/server/recruitment'
 import type { Metadata } from 'next'
+import { safeJsonLd } from '@/lib/safe-json-ld'
 
 export const revalidate = 300
 
@@ -71,7 +72,7 @@ export default async function RecruitPage({ searchParams }: { searchParams: Sear
         <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <script
             type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+            dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
           />
 
           <div className="mb-8">

@@ -35,6 +35,7 @@ import {
 import { useParams, useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { toast } from 'sonner'
+import { safeHttpUrl } from '@/lib/safe-url'
 
 function fmtDate(iso: string | null) {
   if (!iso) return '—'
@@ -217,9 +218,9 @@ export default function AdminBusinessDetailPage() {
                         icon={Globe}
                         label="Website"
                         value={
-                          business.website_url ? (
+                          safeHttpUrl(business.website_url) ? (
                             <a
-                              href={business.website_url}
+                              href={safeHttpUrl(business.website_url)}
                               target="_blank"
                               rel="noreferrer"
                               className="text-primary hover:underline"

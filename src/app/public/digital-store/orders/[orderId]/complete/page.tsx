@@ -3,6 +3,7 @@
 import { getOrderFulfillment, getTokenDownloadUrl } from '@/lib/api/public'
 import { CheckCircle, Clock, CreditCard, Download, ExternalLink, Package } from 'lucide-react'
 import Link from 'next/link'
+import { safeHttpUrl } from '@/lib/safe-url'
 
 type PageProps = {
   params: Promise<{ orderId: string }>
@@ -133,9 +134,9 @@ export default async function DigitalOrderCompletePage({ params, searchParams }:
               </a>
             )}
 
-            {data.redirect_url && (
+            {safeHttpUrl(data.redirect_url) && (
               <a
-                href={data.redirect_url}
+                href={safeHttpUrl(data.redirect_url)}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/[0.08]"

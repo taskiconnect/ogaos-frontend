@@ -25,6 +25,7 @@ import { fullAddress, mapsEmbed, mapsLink } from '@/types/public'
 import { Lightbox } from './Lightbox'
 import { ProductCard } from './ProductCard'
 import { ShareModal } from './ShareModal'
+import { safeHttpUrl } from '@/lib/safe-url'
 
 type OfferingKind = 'all' | 'digital' | 'products' | 'services'
 
@@ -308,7 +309,7 @@ export function ProfileContent({ biz, digital, physical, services, keywords, gal
 
                 {(() => {
                   const match = biz.storefront_video_url.match(
-                    /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([^&?/]+)/,
+                    /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([A-Za-z0-9_-]{6,20})/,
                   )
                   const embedId = match?.[1]
 
@@ -331,7 +332,7 @@ export function ProfileContent({ biz, digital, physical, services, keywords, gal
 
                   return (
                     <a
-                      href={biz.storefront_video_url}
+                      href={safeHttpUrl(biz.storefront_video_url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center gap-4 rounded-2xl border border-dash-border bg-dash-surface p-4 transition-colors hover:bg-dash-hover"
@@ -433,13 +434,9 @@ export function ProfileContent({ biz, digital, physical, services, keywords, gal
                 </div>
               )}
 
-              {biz.website_url && (
+              {safeHttpUrl(biz.website_url) && (
                 <a
-                  href={
-                    biz.website_url.startsWith('http')
-                      ? biz.website_url
-                      : `https://${biz.website_url}`
-                  }
+                  href={safeHttpUrl(biz.website_url)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group flex items-start gap-3"
@@ -452,7 +449,7 @@ export function ProfileContent({ biz, digital, physical, services, keywords, gal
                       Website
                     </p>
                     <p className="truncate text-sm text-brand-blue transition-colors group-hover:text-brand-blue/80">
-                      {biz.website_url.replace(/^https?:\/\//, '')}
+                      {(biz.website_url ?? '').replace(/^https?:\/\//, '')}
                     </p>
                   </div>
                 </a>
