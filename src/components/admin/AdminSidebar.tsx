@@ -15,6 +15,7 @@ import {
   Menu,
   ShieldCheck,
   TicketPercent,
+  UserX,
   X,
 } from 'lucide-react'
 import Link from 'next/link'
@@ -35,6 +36,7 @@ const NAV_GROUPS = [
       { label: 'Packages', href: '/admin/dashboard/packages', icon: Package },
       { label: 'Coupons', href: '/admin/dashboard/coupons', icon: TicketPercent },
       { label: 'Affiliates', href: '/admin/dashboard/affiliates', icon: Handshake },
+      { label: 'Leftover logins', href: '/admin/dashboard/leftover-logins', icon: UserX },
     ],
   },
 ]
