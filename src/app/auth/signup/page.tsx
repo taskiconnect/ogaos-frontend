@@ -3,30 +3,13 @@
 
 export const dynamic = 'force-dynamic'
 
-import { Footer } from '@/components/shared/Footer'
-import { LandingHeader } from '@/components/shared/LandingHeader'
-import AnimatedSignupWrapper from './AnimatedSignupWrapper'
+import { AuthShell } from '@/components/auth/AuthShell'
+import RegisterForm from './RegisterForm'
 
 export default function SignUpPage() {
   return (
-    <div className="relative min-h-screen bg-black text-white overflow-hidden">
-      <LandingHeader />
-
-
-      {/* Radial glow */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 70% 60% at 50% 40%, rgba(0,43,157,0.09) 0%, transparent 70%)',
-        }}
-      />
-
-      <div className="relative z-10 flex min-h-[calc(100vh-80px)] items-center justify-center px-5 pt-28 pb-16">
-        <AnimatedSignupWrapper />
-      </div>
-
-      <Footer />
-    </div>
+    <AuthShell mode="signup">
+      <RegisterForm />
+    </AuthShell>
   )
 }

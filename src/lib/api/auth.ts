@@ -21,11 +21,11 @@ import type {
 
 // ─── Auth endpoints (via Next.js proxy — cookie must land on this domain) ────
 
-export const registerUser = async (data: RegisterRequest): Promise<AuthResponse> => {
+export const registerUser = async (data: RegisterRequest, humanToken?: string): Promise<AuthResponse> => {
   const res = await fetch('/api/auth/register', {
     method: 'POST',
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(humanToken ? { 'x-turnstile-token': humanToken } : {}) },
     body: JSON.stringify(data),
   })
 

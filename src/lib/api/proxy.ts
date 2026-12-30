@@ -73,6 +73,7 @@ export async function proxyRequest(
       "cookie",
       "accept",
       "x-idempotency-key",
+      "x-turnstile-token",
     ]) {
       const value = req.headers.get(name);
       if (value) headers.set(name, value);
